@@ -6,7 +6,7 @@
         "label": "agent",
         "children": [
           {
-            "label": "Gemini (Antigravity) 에이전트 설정 가이드",
+            "label": "Google Antigravity 에이전트 설정 가이드",
             "path": "docs/ai/agent/gemini_agent_guide.html"
           }
         ]

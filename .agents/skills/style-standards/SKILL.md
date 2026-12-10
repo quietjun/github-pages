@@ -64,14 +64,33 @@ description: github-pages 프로젝트의 톤앤매너, 타이포그래피 계�
 * **원형 노드 크기**: 2~3글자 수식 입력 시 반지름 **최소 `r=28` (지름 56px)** 확보.
 * **노드 텍스트 정렬**: `text-anchor="middle" dominant-baseline="central"` 속성 필수 선언.
 
+### 3-B. 인터랙티브 다이어그램 규격 (`.diagram-shell` & Mermaid)
+
+복잡한 흐름도·시퀀스·상태 전이도는 **`.diagram-shell`** 컨테이너와 **Mermaid**를 결합하여 줌·팬·새 탭 확대 기능을 제공한다 (`standards.js`가 `.mermaid` 감지 시 CDN 로드, `standards.css` 색상 테마 주입, 툴바 생성, Iframe 높이 동기화를 자동 처리).
+
+#### 시각화 방식 선택 기준
+| 복잡도 및 성격 | 권장 방식 | 비고 |
+| :--- | :--- | :--- |
+| **단순·정밀 구조 (~8노드 이하)** | **1:1 인라인 SVG (`.svg-container`)** | 정확한 좌표 배치, 2칼럼 비교, 수식·매트릭스 표현에 최적 |
+| **복잡한 흐름·시퀀스·상태도 (8~15노드)** | **`.diagram-shell` + Mermaid** | `flowchart TD`, `sequenceDiagram`, `stateDiagram-v2` + 줌/팬 지원 |
+| **대형 시스템 (15노드 이상)** | **하이브리드 패턴** | 상단 간략 Mermaid 전체도 + 하단 `.card-nested` 카드 상세 분해 |
+
+#### Mermaid 안전 작성 규칙
+1. **단독 사용 금지**: 순수 `<pre class="mermaid">` 단독 배치 금지 ➔ 반드시 `<div class="diagram-shell" data-height="440"><pre class="mermaid">...</pre></div>`로 감싸 줌/팬 제공.
+2. **방향 선택**: 복잡한 그래프는 **`flowchart TD`(위→아래)**를 기본 사용 (`LR`은 3~4노드 선형 흐름에만 제한).
+3. **줄바꿈 문법**: 노드 라벨 줄바꿈은 반드시 **`<br/>`** 사용 (`\n` 이스케이프 금지).
+4. **동사 라벨 명시**: 화살표에는 역할을 드러내는 동사 라벨 부여 (예: `-->|설정 병합|`, `-->|도구 호출|`).
+5. **CSS 충돌 방지**: 문서 전용 `<style>`에 전역 `.node` 클래스 정의 절대 금지 (Mermaid 내부 클래스 충돌 방지).
+6. **기존 SVG 줌 확장**: 복잡한 1:1 인라인 `<svg>`에도 `.diagram-shell`로 감싸면 동일한 줌/팬/새 탭 확대 기능 적용 가능.
+
 ---
 
 ## 🛠️ 도구 및 표준 자산 활용
 
 1. **마스터 표준 스타일시트**: [css/standards.css](/css/standards.css)
-   - 5단계 타이포그래피, 중첩 카드(`.card-parent`, `.card-nested`), 인라인 하이라이트(`.kw-highlight`), 목차 드로어 통합.
+   - 5단계 타이포그래피, 중첩 카드(`.card-parent`, `.card-nested`), 인라인 하이라이트(`.kw-highlight`), 목차 드로어, 인터랙티브 다이어그램 셸(`.diagram-shell`) 통합.
 2. **마스터 표준 공통 스크립트**: [js/standards.js](/js/standards.js)
-   - Highlight.js 자동 구동, `copyCode(this, 'id')` 원클릭 클립보드 복사, Iframe 실시간 반응형 높이 동기화(`sendHeight()`) 통합.
+   - Highlight.js 자동 구동, `copyCode(this, 'id')` 원클릭 클립보드 복사, Iframe 실시간 반응형 높이 동기화(`sendHeight()`), `.diagram-shell` 줌/팬/새 탭 확대 및 Mermaid 자동 테마 렌더링 통합.
 3. **표준 용어 사전**: [resources/glossary.json](./resources/glossary.json)
 4. **공식 SVG 1:1 컴포넌트 템플릿**: [resources/svg_templates.html](./resources/svg_templates.html)
 

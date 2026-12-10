@@ -239,3 +239,132 @@ pre code {
     background-color: var(--primary-light);
     font-weight: 600;
 }
+
+/* ── 인터랙티브 다이어그램 셸 (.diagram-shell: Zoom / Pan / Mermaid 통합) ── */
+/* 주의: Mermaid 내부 클래스 충돌 방지를 위해 전역 .node 클래스는 정의하지 않음 */
+.diagram-shell {
+    position: relative;
+    background-color: #ffffff;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 16px 0;
+}
+
+.diagram-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background-color: rgba(248, 250, 252, 0.94);
+    border-bottom: 1px solid var(--border-color);
+    backdrop-filter: blur(4px);
+    flex-wrap: wrap;
+}
+
+.diagram-hint {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    user-select: none;
+}
+
+.diagram-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.diagram-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 32px;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--text-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.diagram-btn:hover {
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.diagram-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.diagram-zoom-label {
+    min-width: 54px;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.diagram-viewport {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+    height: var(--diagram-height, 420px);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    padding: 20px;
+}
+
+.diagram-viewport.is-dragging {
+    cursor: grabbing;
+}
+
+.diagram-canvas {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    transition: transform 0.12s ease-out;
+    will-change: transform;
+}
+
+.diagram-viewport.is-dragging .diagram-canvas {
+    transition: none;
+}
+
+.diagram-canvas pre.mermaid {
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    overflow: visible !important;
+    text-align: center !important;
+    font-family: 'Pretendard', sans-serif !important;
+}
+
+.diagram-canvas svg {
+    max-width: none;
+    height: auto;
+    display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .diagram-canvas,
+    .diagram-btn {
+        transition: none;
+    }
+}

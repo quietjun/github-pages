@@ -91,3 +91,21 @@
         </svg>
     </div>
 </div>
+
+<!-- ========================================================================= -->
+<!-- 3. [Interactive] .diagram-shell + Mermaid 줌/팬 다이어그램 블록 (8~15노드)  -->
+<!-- ========================================================================= -->
+<div class="card-parent">
+    <h5 class="mb-3"><i class="fa-solid fa-diagram-project text-primary me-2"></i>[대제목] 인터랙티브 시스템 흐름도</h5>
+    <div class="diagram-shell" data-height="440">
+        <pre class="mermaid">
+flowchart TD
+    A["1단계: 사용자 요청 입력"] -->|컨텍스트 수집| B["2단계: 규칙 및 지침 평가"]
+    B -->|항상 적용| C["상시 지침 로드"]
+    B -->|조건 매칭| D{"작업 유형 분기"}
+    D -->|반복 절차| E["Skill 온디맨드 활성화"]
+    D -->|외부 연동| F["MCP 도구 호출"]
+    C & E & F -->|결과 통합| G["최종 산출물 생성"]
+        </pre>
+    </div>
+</div>
