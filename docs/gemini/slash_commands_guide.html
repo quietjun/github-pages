@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Antigravity 슬래시 커맨드(/) 완벽 가이드</title>
+
+    <!-- 1. 외부 라이브러리 & 마스터 표준 스타일시트 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <link rel="stylesheet" href="../../css/standards.css">
+
+    <!-- 2. 문서 전용 보조 스타일 (타이포그래피 계층 침해 금지) -->
+    <style>
+        .accent-top-slate { border-top: 3px solid #64748b; }
+        .accent-top-blue { border-top: 3px solid #0d6efd; }
+        .accent-top-amber { border-top: 3px solid #f59e0b; }
+        .accent-top-green { border-top: 3px solid #16a34a; }
+        .accent-top-purple { border-top: 3px solid #7c3aed; }
+        .accent-top-rose { border-top: 3px solid #e11d48; }
+        .table-guide thead th {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .table-guide td, .table-guide th {
+            padding: 12px 14px;
+            vertical-align: middle;
+        }
+        .cmd-example {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #0d6efd;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 12px;
+        }
+        .summary-box {
+            background-color: #eff6ff;
+            border: 1px solid #93c5fd;
+            border-radius: 14px;
+            padding: 28px;
+            margin-top: 48px;
+        }
+        .summary-box h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+        code {
+            font-family: 'Fira Code', monospace;
+            color: #0f172a;
+            background-color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+        pre code {
+            background-color: #f8fafc;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- [마스터 표준 플로팅 목차 (TOC Drawer)] -->
+    <nav class="toc-drawer" aria-label="문서 목차">
+        <div class="toc-handle">CONTENTS ☰</div>
+        <div class="toc-content">
+            <h5><i class="fa-solid fa-book-bookmark text-primary me-2"></i>문서 목차</h5>
+            <ul>
+                <li><a href="#sec-overview"><i class="fa-solid fa-terminal text-primary me-2"></i>1. 슬래시 커맨드(/) 개요</a></li>
+                <li><a href="#sec-planning"><i class="fa-solid fa-compass-drafting text-primary me-2"></i>2-1. 설계 · 심층 분석</a></li>
+                <li><a href="#sec-execution"><i class="fa-solid fa-users-gear text-primary me-2"></i>2-2. 장기 실행 · 멀티 에이전트</a></li>
+                <li><a href="#sec-automation"><i class="fa-solid fa-clock text-primary me-2"></i>2-3. 자동화 · 웹 브라우저</a></li>
+                <li><a href="#sec-management"><i class="fa-solid fa-sliders text-primary me-2"></i>2-4. 컨텍스트 · 학습 · 확장</a></li>
+                <li><a href="#sec-decision"><i class="fa-solid fa-diagram-project text-primary me-2"></i>3. 상황별 선택 가이드</a></li>
+                <li><a href="#sec-custom"><i class="fa-solid fa-language text-primary me-2"></i>4. 한글 커스텀 메뉴 확장</a></li>
+                <li><a href="#summary"><i class="fa-solid fa-circle-check text-primary me-2"></i>핵심 요약</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container-custom">
+        <article>
+            <!-- 헤더 -->
+            <header id="header" class="mb-5">
+                <h1>Google Antigravity 슬래시 커맨드(/) 완벽 가이드</h1>
+                <p class="text-secondary">Google Antigravity(AGY) 채팅 입력창에서 슬래시(<code>/</code>)를 입력했을 때 호출할 수 있는 <span class="kw-highlight-blue">내장 슬래시 커맨드(Slash Commands)</span>의 한글 의미, 활용 시점, 실전 프롬프트 예시 및 한글 설명 커스텀 스킬 확장 방법을 정리한다.</p>
+            </header>
+
+            <!-- ========================================================================= -->
+            <!-- 1. 슬래시 커맨드(/) 개요                                                   -->
+            <!-- ========================================================================= -->
+            <section id="sec-overview">
+                <h2 id="toc-1"><i class="fa-solid fa-terminal text-primary me-2"></i>1. 슬래시 커맨드(/) 개요 및 동작 구조</h2>
+                <p><strong>슬래시 커맨드(Slash Command)</strong>는 채팅 입력창 맨 앞에 <code>/</code>를 입력하여 에이전트의 작업 모드, 특수 워크플로우, 서브에이전트 협업 또는 사용자 정의 스킬(Skill)을 즉시 호출하는 <span class="kw-highlight-blue">사용자 전용 단축 명령 체계</span>이다. 일반 자연어 지시보다 의도를 명확하게 전달하여 에이전트가 불필요한 시행착오 없이 전용 절차에 진입하도록 유도한다.</p>
+
+                <!-- 1:1 SVG 동작 구조도 (col-lg-12 기준 780px) -->
+                <div class="card-parent mb-4">
+                    <h5 class="mb-3"><i class="fa-solid fa-bolt text-primary me-2"></i>슬래시(/) 호출 및 분기 흐름</h5>
+                    <div class="svg-wrapper">
+                        <svg width="100%" height="190" viewBox="0 0 780 190" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                                    <path d="M0,0 L0,10 L10,5 Z" fill="#0d6efd"/>
+                                </marker>
+                                <marker id="arrow-slate" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                                    <path d="M0,0 L0,10 L10,5 Z" fill="#64748b"/>
+                                </marker>
+                            </defs>
+
+                            <!-- 노드 1: 입력 -->
+                            <rect x="20" y="60" width="165" height="70" rx="10" fill="#eff6ff" stroke="#0d6efd" stroke-width="2"/>
+                            <text x="102" y="84" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#1d4ed8">채팅창 '/' 입력</text>
+                            <text x="102" y="108" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#475569">명령어 팝업 메뉴 표시</text>
+
+                            <!-- 화살표 1 -->
+                            <line x1="185" y1="95" x2="245" y2="52" stroke="#0d6efd" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                            <line x1="185" y1="95" x2="245" y2="138" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+                            <!-- 분기 상단: 내장 커맨드 -->
+                            <rect x="255" y="18" width="230" height="68" rx="10" fill="#ffffff" stroke="#0d6efd" stroke-width="2"/>
+                            <text x="370" y="41" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#0f172a">앱 기본 내장 커맨드</text>
+                            <text x="370" y="64" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#475569">/plan · /goal · /compact 등</text>
+
+                            <!-- 분기 하단: 커스텀 스킬 -->
+                            <rect x="255" y="104" width="230" height="68" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+                            <text x="370" y="127" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="bold" fill="#0f172a">사용자 정의 스킬 (SKILL.md)</text>
+                            <text x="370" y="150" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#475569">.agents/skills · ~/.gemini/config</text>
+
+                            <!-- 화살표 2 -->
+                            <line x1="485" y1="52" x2="545" y2="52" stroke="#0d6efd" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                            <line x1="485" y1="138" x2="545" y2="138" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-slate)"/>
+
+                            <!-- 결과 상단 -->
+                            <rect x="555" y="18" width="205" height="68" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                            <text x="657" y="41" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#1e3a8a">전용 에이전트 모드 가동</text>
+                            <text x="657" y="64" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1e40af">UI 문구 영문 고정 (공식)</text>
+
+                            <!-- 결과 하단 -->
+                            <rect x="555" y="104" width="205" height="68" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                            <text x="657" y="127" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="bold" fill="#14532d">맞춤 절차·도구 실행</text>
+                            <text x="657" y="150" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#166534">description 한글화 가능</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 내장 커맨드 vs 사용자 스킬 비교 테이블 -->
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered table-guide mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 22%;">구분</th>
+                                <th style="width: 39%;">앱 기본 내장 슬래시 커맨드</th>
+                                <th style="width: 39%;">사용자 정의 스킬 (Skill)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">정의 위치</td>
+                                <td>Antigravity 클라이언트 내부 내장</td>
+                                <td><code>.agents/skills/</code> 또는 <code>~/.gemini/config/skills/</code></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">주요 역할</td>
+                                <td>계획 모드, 장기 실행, 컨텍스트 압축, 멀티 에이전트 등 플랫폼 핵심 기능 호출</td>
+                                <td>프로젝트 전용 문서 생성, 배포 절차, 코드 리뷰 등 맞춤형 작업 매뉴얼 실행</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">메뉴 한글화</td>
+                                <td>불가 (영문 이름·설명 고정)</td>
+                                <td>가능 (<code>SKILL.md</code>의 <code>description</code> 필드 한글 작성)</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">호출 주체</td>
+                                <td>사용자 직접 입력 전용 (에이전트 자가 호출 불가)</td>
+                                <td>사용자 <code>/</code> 호출 또는 에이전트 문맥 판단 자동 활성화</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 2-1. 설계 · 인터뷰 · 심층 분석                                             -->
+            <!-- ========================================================================= -->
+            <section id="sec-planning">
+                <h2 id="toc-2"><i class="fa-solid fa-compass-drafting text-primary me-2"></i>2-1. 설계 · 인터뷰 · 심층 분석 커맨드</h2>
+                <p>코드를 바로 수정하기 전에 요구사항을 정교하게 다듬거나, 아키텍처 수준의 깊은 사고와 다각도 검증이 필요할 때 사용하는 명령어군이다.</p>
+
+                <div class="row g-4 mb-4">
+                    <!-- /plan -->
+                    <div class="col-md-6">
+                        <div class="card-parent accent-top-blue h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">단계별 설계 수립</span>
+                                <span class="badge bg-primary">설계</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-list-check text-primary me-2"></i><code>/plan</code> — 단계별 실행 계획 수립</h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 실행 전 상세 작업 계획서 작성 요청</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 코드 변경 전 영향 범위 분석, 단계별 구현 계획 문서화, 사용자 승인 대기</li>
+                                <li><strong>추천 상황</strong>: 파일 여러 개를 동시에 수정하는 기능 구현, 대규모 리팩토링 시작 전</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <div class="meta-label mb-1">실전 입력 예시</div>
+                                <code>/plan 로그인 API에 JWT 리프레시 토큰 순환(Rotation) 로직을 추가하는 계획을 세워줘</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /grill-me -->
+                    <div class="col-md-6">
+                        <div class="card-parent accent-top-amber h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">요구사항 심층 인터뷰</span>
+                                <span class="badge bg-warning text-dark">인터뷰</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-comments text-warning me-2"></i><code>/grill-me</code> — 설계 검증 집중 질의</h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 에이전트가 질문자가 되어 내 설계의 허점을 집중 질문</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 모호한 요구사항, 엣지 케이스, 기술 선택지 간의 트레이드오프를 대화형 인터뷰로 도출</li>
+                                <li><strong>추천 상황</strong>: 아이디어는 있으나 세부 정책·예외 처리가 아직 불명확한 기획 초기 단계</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <div class="meta-label mb-1">실전 입력 예시</div>
+                                <code>/grill-me 사내 결제 정산 배치 시스템을 새로 설계하려는데 놓친 조건이 없는지 질문해줘</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /boost -->
+                    <div class="col-lg-12">
+                        <div class="card-parent accent-top-purple mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">고난도 추론 및 다각도 검증</span>
+                                <span class="badge bg-primary" style="background-color: #7c3aed !important;">심층 추론</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-brain me-2" style="color: #7c3aed;"></i><code>/boost</code> — 심층 사고 · 전략적 설계 · 엄격 검증</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card-nested h-100">
+                                        <h6 class="fw-bold mb-2">핵심 역할 및 특징</h6>
+                                        <ul class="mb-0 ps-3">
+                                            <li class="mb-2"><strong>한글 의미</strong>: 추론 깊이 강화 및 다관점 교차 검증 모드</li>
+                                            <li class="mb-2"><strong>핵심 동작</strong>: 복잡한 문제의 원인 추적, 대안 비교, 경계 조건 검증을 평소보다 훨씬 엄격하게 수행</li>
+                                            <li><strong>추천 상황</strong>: 난이도 높은 버그 추적, 성능 병목 최적화, 대규모 아키텍처 리서치</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card-nested h-100">
+                                        <h6 class="fw-bold mb-2">실전 입력 예시</h6>
+                                        <p class="mb-2">단순 구현보다 <strong>근본 원인 분석과 검증 신뢰도</strong>가 중요할 때 사용한다.</p>
+                                        <div class="cmd-example mt-2">
+                                            <code>/boost 동시성 환경에서 간헐적으로 발생하는 데드락 원인을 추적하고 안전한 해결책을 검증해줘</code>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 2-2. 장기 실행 · 멀티 에이전트 협업                                        -->
+            <!-- ========================================================================= -->
+            <section id="sec-execution">
+                <h2 id="toc-3"><i class="fa-solid fa-users-gear text-primary me-2"></i>2-2. 장기 실행 · 멀티 에이전트 협업 커맨드</h2>
+                <p>단발성 질의응답을 넘어 목표가 완전히 달성될 때까지 자율적으로 작업하거나, 여러 에이전트가 역할을 분담해 병렬 처리하도록 지시하는 명령어군이다.</p>
+
+                <div class="row g-4 mb-4">
+                    <!-- /goal -->
+                    <div class="col-md-6">
+                        <div class="card-parent accent-top-green h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">완결 지향 장기 실행</span>
+                                <span class="badge bg-success">자율 완수</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-bullseye text-success me-2"></i><code>/goal</code> — 목표 달성 끝장 실행</h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 최종 목표를 달성할 때까지 중간에 멈추지 않고 완주</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 테스트 실패나 오류 발생 시 스스로 원인을 고치고 재검증을 반복하는 끈질긴 실행 루프</li>
+                                <li><strong>추천 상황</strong>: 야간 일괄 마이그레이션, 전체 테스트 스위트 100% 통과 작업, 장시간 디버깅</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <div class="meta-label mb-1">실전 입력 예시</div>
+                                <code>/goal 모든 단위 테스트와 빌드 오류가 0건이 될 때까지 Java 21 마이그레이션을 완료해줘</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /teamwork -->
+                    <div class="col-md-6">
+                        <div class="card-parent accent-top-blue h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">자율 에이전트 팀 협업</span>
+                                <span class="badge bg-primary">팀 협업</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-people-group text-primary me-2"></i><code>/teamwork</code> — 다중 에이전트 팀 프로젝트</h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 여러 자율 에이전트가 팀처럼 분업하여 대형 작업 수행</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 설계·구현·테스트·리뷰 등 독립된 역할을 나눈 에이전트들이 병렬 협업</li>
+                                <li><strong>추천 상황</strong>: 프론트엔드·백엔드·문서화를 동시에 진행해야 하는 대형 프로젝트</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <div class="meta-label mb-1">실전 입력 예시</div>
+                                <code>/teamwork 신규 관리자 대시보드의 API, UI 컴포넌트, E2E 테스트를 역할 분담해 구현해줘</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /swarm -->
+                    <div class="col-lg-12">
+                        <div class="card-parent accent-top-slate mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">공유 메시지 보드 기반 워커 오케스트레이션</span>
+                                <span class="badge bg-secondary">스웜 협업</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-network-wired text-secondary me-2"></i><code>/swarm</code> — 코디네이터 · 워커 스웜(Swarm) 가동</h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 코디네이터 에이전트가 다수의 워커 에이전트를 생성·지휘하는 스웜 세션 시작</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 공유 작업 공간 또는 격리 브랜치(<code>share</code> / <code>branch</code>)에서 여러 워커가 동시 작업 후 결과 통합</li>
+                                <li><strong>추천 상황</strong>: 수십 개 모듈 일괄 감사, 다수 버그 동시 수정, 여러 모델·관점 병렬 검증</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <div class="meta-label mb-1">실전 입력 예시</div>
+                                <code>/swarm docs 하위 모든 HTML 문서를 3개 워커로 나누어 스타일 표준 위반 여부를 병렬 점검해줘</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 2-3. 자동화 · 스케줄 · 웹 브라우저                                         -->
+            <!-- ========================================================================= -->
+            <section id="sec-automation">
+                <h2 id="toc-4"><i class="fa-solid fa-clock text-primary me-2"></i>2-3. 자동화 · 스케줄 · 웹 브라우저 커맨드</h2>
+                <p>정해진 시각에 반복 작업을 자동 실행하거나, 실제 웹 브라우저를 열어 화면을 조작·확인할 때 사용하는 명령어군이다.</p>
+
+                <div class="row g-4 mb-4">
+                    <!-- /schedule -->
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-blue h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">타이머 · 크론 예약</span>
+                                <span class="badge bg-primary">예약 실행</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-calendar-check text-primary me-2"></i><code>/schedule</code></h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 일회성 타이머 또는 주기적 크론(Cron) 작업 예약</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 지정 시간 도래 시 에이전트를 자동 깨워 예약된 프롬프트 실행</li>
+                                <li><strong>추천 상황</strong>: 30분 뒤 빌드 상태 확인, 매주 월요일 주간 리포트 생성</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <code>/schedule 매일 오전 9시에 어제 커밋 내역을 요약해줘</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /automation -->
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-green h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">백그라운드 자동화 설계</span>
+                                <span class="badge bg-success">상시 자동화</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-gears text-success me-2"></i><code>/automation</code></h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 대화형 마법사로 반복 자동화 작업 설계·등록</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 트리거 주기, 실행 대상, 출력 형식을 단계별로 확인 후 상시 자동화 생성</li>
+                                <li><strong>추천 상황</strong>: 메일 요약, 정기 이슈 트래킹 등 백그라운드 루틴 구축</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <code>/automation 매주 금요일 오후에 미해결 PR 목록을 정리하는 자동화 만들어줘</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /browser -->
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-amber h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">내장 웹 브라우저 제어</span>
+                                <span class="badge bg-warning text-dark">웹 조작</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-globe text-warning me-2"></i><code>/browser</code></h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 브라우저 서브에이전트를 통한 웹 탐색 및 UI 테스트</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 실제 웹페이지 렌더링, 클릭·입력, 스크린샷 시각 검증 수행</li>
+                                <li><strong>추천 상황</strong>: 로컬 개발 서버 UI 확인, 동적 웹앱 조작, 레이아웃 깨짐 점검</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <code>/browser http://localhost:8080 페이지를 열고 모바일 화면 레이아웃을 점검해줘</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 2-4. 컨텍스트 · 학습 · 플러그인 관리                                       -->
+            <!-- ========================================================================= -->
+            <section id="sec-management">
+                <h2 id="toc-5"><i class="fa-solid fa-sliders text-primary me-2"></i>2-4. 컨텍스트 · 학습 · 플러그인 관리 커맨드</h2>
+                <p>긴 대화의 토큰 한도를 관리하거나, 작업 중 얻은 교훈을 영구 규칙으로 저장하고, 플러그인 생태계를 관리할 때 사용하는 명령어군이다.</p>
+
+                <div class="row g-4 mb-4">
+                    <!-- /compact -->
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-slate h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">대화 컨텍스트 압축</span>
+                                <span class="badge bg-secondary">메모리 정리</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-compress text-secondary me-2"></i><code>/compact</code></h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 길어진 대화 기록을 핵심만 남겨 압축</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 누적된 로그·도구 출력을 요약해 컨텍스트 윈도우 여유 공간 확보</li>
+                                <li><strong>추천 상황</strong>: 대화가 길어져 응답이 느려지거나 이전 맥락 유지가 필요할 때</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <code>/compact</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /learn -->
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-rose h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">에이전트 행동 영구 학습</span>
+                                <span class="badge bg-danger">규칙 반영</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-graduation-cap text-danger me-2"></i><code>/learn</code></h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 방금 교정한 내용이나 해결법을 규칙·스킬로 영구 기록</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 반복되는 실수 방지 지침을 <code>GEMINI.md</code>나 규칙 파일에 자동 반영</li>
+                                <li><strong>추천 상황</strong>: 에이전트의 실수를 바로잡은 직후, 복잡한 환경 설정을 처음 해결했을 때</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <code>/learn 앞으로 배포 시 pages.json은 수동 수정하지 말고 워크플로우에 맡기도록 기억해줘</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- /plugin -->
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-purple h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">플러그인 번들 관리</span>
+                                <span class="badge bg-primary" style="background-color: #7c3aed !important;">확장 관리</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-puzzle-piece me-2" style="color: #7c3aed;"></i><code>/plugin</code></h5>
+                            <ul class="mb-2 ps-3">
+                                <li class="mb-2"><strong>한글 의미</strong>: 플러그인 설치·활성화·비활성화 및 신규 제작 안내</li>
+                                <li class="mb-2"><strong>핵심 동작</strong>: 스킬·규칙·MCP 서버가 묶인 플러그인 단위를 일괄 관리</li>
+                                <li><strong>추천 상황</strong>: Google Workspace, Chrome DevTools 등 외부 연동 기능 추가·제거 시</li>
+                            </ul>
+                            <div class="cmd-example">
+                                <code>/plugin 현재 설치된 플러그인 목록을 보여주고 새로 패키징하는 법을 알려줘</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 3. 상황별 커맨드 선택 가이드                                               -->
+            <!-- ========================================================================= -->
+            <section id="sec-decision">
+                <h2 id="toc-6"><i class="fa-solid fa-diagram-project text-primary me-2"></i>3. 상황별 커맨드 선택 가이드</h2>
+                <p>현재 당면한 작업의 성격에 따라 가장 적합한 슬래시 커맨드를 즉시 고를 수 있도록 의사결정 흐름도와 목적별 치트시트를 제공한다.</p>
+
+                <!-- Mermaid 의사결정 흐름도 (.diagram-shell 필수 래핑) -->
+                <div class="card-parent mb-4">
+                    <h5 class="mb-3"><i class="fa-solid fa-code-branch text-primary me-2"></i>작업 상황별 슬래시 커맨드 선택 흐름도</h5>
+                    <div class="diagram-shell" data-height="480">
+                        <pre class="mermaid">
+flowchart TD
+    START(["작업 요청 발생"]) -->|요구사항이 불명확함| GRILL["/grill-me<br/>집중 질문으로 설계 구체화"]
+    START -->|요구사항 명확 · 작업 복잡| PLAN["/plan<br/>단계별 구현 계획 수립"]
+    START -->|원인 추적 · 고난도 분석| BOOST["/boost<br/>심층 추론 및 다각도 검증"]
+    START -->|장시간 완수 · 대규모 분업| SCALE{"작업 규모 판단"}
+    START -->|정기 실행 · 웹 UI 조작| OPS{"운영 작업 구분"}
+    START -->|대화 정리 · 교훈 기록| MAINT{"세션 관리 구분"}
+
+    SCALE -->|단일 목표 끝장 완수| GOAL["/goal<br/>목표 달성까지 자율 반복"]
+    SCALE -->|역할 분담 · 대량 병렬| TEAM["/teamwork 또는 /swarm<br/>멀티 에이전트 병렬 협업"]
+
+    OPS -->|주기적 예약 · 백그라운드| SCHED["/schedule 또는 /automation<br/>크론 · 자동화 등록"]
+    OPS -->|실제 웹 화면 클릭·검증| BROW["/browser<br/>브라우저 서브에이전트 실행"]
+
+    MAINT -->|대화 길이 초과·느려짐| COMP["/compact<br/>컨텍스트 핵심 요약 압축"]
+    MAINT -->|실수 교정·지침 영구화| LEARN["/learn<br/>규칙·스킬로 영구 저장"]
+                        </pre>
+                    </div>
+                </div>
+
+                <!-- 빠른 참조 치트시트 테이블 -->
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered table-guide mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 18%;">커맨드</th>
+                                <th style="width: 24%;">한 줄 한글 뜻</th>
+                                <th style="width: 58%;">이럴 때 바로 입력</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>/plan</code></td>
+                                <td class="fw-bold">실행 전 계획서 작성</td>
+                                <td>코드 수정 전 단계별 설계안과 변경 파일 목록을 먼저 검토하고 싶을 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/grill-me</code></td>
+                                <td class="fw-bold">설계 허점 집중 질문</td>
+                                <td>내 아이디어의 빈틈을 에이전트가 꼬치꼬치 물어보며 정리해 주길 원할 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/boost</code></td>
+                                <td class="fw-bold">심층 사고 · 엄격 검증</td>
+                                <td>복잡한 버그, 성능 병목, 아키텍처 결정을 깊이 있게 분석·검증할 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/goal</code></td>
+                                <td class="fw-bold">목표 완수까지 자율 반복</td>
+                                <td>테스트 통과나 마이그레이션처럼 끝까지 포기하지 않고 완주해야 할 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/teamwork</code></td>
+                                <td class="fw-bold">에이전트 팀 분업</td>
+                                <td>큰 프로젝트를 여러 자율 에이전트가 협업해 처리하게 할 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/swarm</code></td>
+                                <td class="fw-bold">코디네이터·워커 스웜</td>
+                                <td>수많은 파일·모듈을 워커 여러 대로 쪼개 병렬 감사·수정할 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/schedule</code></td>
+                                <td class="fw-bold">타이머 · 크론 예약</td>
+                                <td>특정 시각 또는 주기마다 같은 지시를 자동 실행하고 싶을 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/automation</code></td>
+                                <td class="fw-bold">백그라운드 자동화 구축</td>
+                                <td>대화형 안내에 따라 상시 백그라운드 루틴을 체계적으로 등록할 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/browser</code></td>
+                                <td class="fw-bold">웹 브라우저 UI 조작</td>
+                                <td>로컬 페이지 렌더링 확인, 폼 입력, 시각 레이아웃 점검이 필요할 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/compact</code></td>
+                                <td class="fw-bold">대화 컨텍스트 압축</td>
+                                <td>대화가 길어져 토큰 여유를 확보하고 핵심 맥락만 이어가고 싶을 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/learn</code></td>
+                                <td class="fw-bold">교훈 · 규칙 영구 저장</td>
+                                <td>에이전트 실수를 교정한 뒤 다음 세션부터 같은 실수를 막고 싶을 때</td>
+                            </tr>
+                            <tr>
+                                <td><code>/plugin</code></td>
+                                <td class="fw-bold">플러그인 관리 · 제작</td>
+                                <td>외부 연동 플러그인 설치·활성화 또는 나만의 패키지 생성 시</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 4. 한글 설명이 달린 나만의 / 메뉴(스킬) 확장 팁                            -->
+            <!-- ========================================================================= -->
+            <section id="sec-custom">
+                <h2 id="toc-7"><i class="fa-solid fa-language text-primary me-2"></i>4. 한글 설명 커스텀 `/` 메뉴 확장 팁</h2>
+                <p>앱 기본 내장 커맨드의 UI 문구는 현재 영문으로 고정되어 있지만, 사용자가 직접 추가하는 <strong>스킬(Skill)</strong>은 <code>SKILL.md</code>의 <code>description</code> 필드를 한글로 작성하여 <code>/</code> 메뉴에서 한글 설명과 함께 직관적으로 호출할 수 있다.</p>
+
+                <div class="card-parent mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0"><i class="fa-solid fa-file-code text-primary me-2"></i>한글 설명 커스텀 스킬 작성 예시 (<code>~/.gemini/config/skills/code-review-kr/SKILL.md</code>)</h5>
+                        <button type="button" class="btn btn-sm btn-outline-secondary bg-white" onclick="copyCode(this, 'code-custom-skill')">
+                            <i class="fa-regular fa-copy me-1"></i>복사
+                        </button>
+                    </div>
+                    <pre class="mb-3"><code id="code-custom-skill" class="language-markdown">---
+name: code-review-kr
+description: 변경된 코드를 보안, 성능, 가독성 관점에서 한국어로 정밀 리뷰하고 개선안을 제시합니다.
+---
+
+# 한국어 코드 리뷰 절차
+
+1. `git diff`로 현재 변경된 파일과 핵심 수정 내역을 파악한다.
+2. 버그 가능성, 보안 취약점, 성능 병목, 네이밍 일관성을 순서대로 점검한다.
+3. 심각도(치명 / 권장 / 참고)별로 구분하여 한국어 리포트를 작성한다.</code></pre>
+
+                    <div class="card-nested">
+                        <h6 class="fw-bold mb-2"><i class="fa-solid fa-lightbulb text-warning me-2"></i>적용 범위 및 연계 문서</h6>
+                        <ul class="mb-0 ps-3">
+                            <li class="mb-2"><strong>전역 적용</strong>: <code>~/.gemini/config/skills/&lt;스킬명&gt;/SKILL.md</code>에 배치 시 모든 프로젝트에서 공통 사용</li>
+                            <li class="mb-2"><strong>프로젝트 전용</strong>: <code>.agents/skills/&lt;스킬명&gt;/SKILL.md</code>에 배치 시 Git을 통해 팀원과 공유</li>
+                            <li><strong>연계 가이드</strong>: <code>GEMINI.md</code>, <code>Rule</code>, <code>Skill</code>, <code>MCP</code> 전체 설정 체계는 <a href="gemini_agent_guide.html" class="fw-bold">Google Antigravity 에이전트 설정 가이드</a> 참조</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 핵심 요약 -->
+            <footer id="summary" class="summary-box">
+                <h2 class="mb-3"><i class="fa-solid fa-circle-check me-2"></i>핵심 요약</h2>
+                <ul class="mb-0 ps-3">
+                    <li class="mb-2"><strong>슬래시 커맨드 역할</strong>: 채팅창 <code>/</code> 입력으로 설계·장기 실행·병렬 협업·자동화·컨텍스트 관리 모드를 즉시 전환</li>
+                    <li class="mb-2"><strong>4대 핵심 기능군</strong>: 설계(<code>/plan</code>·<code>/grill-me</code>·<code>/boost</code>), 실행(<code>/goal</code>·<code>/teamwork</code>·<code>/swarm</code>), 자동화(<code>/schedule</code>·<code>/automation</code>·<code>/browser</code>), 관리(<code>/compact</code>·<code>/learn</code>·<code>/plugin</code>)</li>
+                    <li class="mb-2"><strong>한글화 범위 구분</strong>: 앱 기본 내장 메뉴는 영문 고정, 사용자 정의 <code>SKILL.md</code>는 <code>description</code> 한글 작성으로 직관적 메뉴 구성 가능</li>
+                    <li><strong>실무 활용 공식</strong>: 시작 전 <code>/grill-me</code>·<code>/plan</code>으로 방향 합의 ➔ 실행 중 <code>/goal</code>·<code>/browser</code> 활용 ➔ 종료 후 <code>/learn</code>·<code>/compact</code>로 마무리</li>
+                </ul>
+            </footer>
+        </article>
+    </div>
+
+    <!-- 스크립트 로드 (하단 배치 및 순서 보장) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- 마스터 표준 공통 스크립트 -->
+    <script src="../../js/standards.js"></script>
+</body>
+</html>
