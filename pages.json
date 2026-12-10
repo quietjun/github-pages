@@ -3,15 +3,6 @@
     "label": "ai",
     "children": [
       {
-        "label": "agent",
-        "children": [
-          {
-            "label": "Google Antigravity 에이전트 설정 가이드",
-            "path": "docs/ai/agent/gemini_agent_guide.html"
-          }
-        ]
-      },
-      {
         "label": "cnn",
         "children": [
           {
@@ -228,6 +219,19 @@
       {
         "label": "Oracle Cloud Always Free 기반 Spring Boot 호스팅 가이드",
         "path": "docs/devops/oracle_cloud.html"
+      }
+    ]
+  },
+  {
+    "label": "gemini",
+    "children": [
+      {
+        "label": "Google Antigravity 에이전트 설정 가이드",
+        "path": "docs/gemini/gemini_agent_guide.html"
+      },
+      {
+        "label": "Google Antigravity 슬래시 커맨드(/) 완벽 가이드",
+        "path": "docs/gemini/slash_commands_guide.html"
       }
     ]
   },
