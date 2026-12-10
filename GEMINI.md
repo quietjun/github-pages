@@ -22,7 +22,8 @@
   - 계층 구분은 폰트 축소가 아닌 **제목(18px ➔ 16px)과 컨테이너 배경색(흰색 bg-white ➔ 연회색 bg-light/테마 서브컬러)**의 대비로 표현한다.
   - 문장 내 핵심 키워드 인라인 강조 시 글자가 작아지는 `.badge` 사용을 지양하고, **주변 텍스트 크기를 100% 동일하게 유지하는 하이라이트(Bold + 배경색 패딩)**를 적용한다.
 - **공통 표준 에셋 참조 원칙 (standards.css & standards.js)**:
-  - 모든 HTML 문서는 개별 인라인 `<style>` 및 중복 스크립트 남발을 지양하고, 마스터 스타일시트 **`<link rel="stylesheet" href="/css/standards.css">`**와 마스터 공통 스크립트 **`<script src="/js/standards.js"></script>`**(또는 상대경로)를 반드시 최우선 참조한다.
+  - 모든 강의·기술 문서 HTML은 저장소 루트의 **`docs/<카테고리>/`** 하위에 배치하여 인프라 자산(`css/`, `js/`, `.agents/`, `commons/`)과 분리 관리한다.
+  - 모든 HTML 문서는 개별 인라인 `<style>` 및 중복 스크립트 남발을 지양하고, GitHub Pages 프로젝트 경로(`/github-pages/`) 호환을 위해 문서 깊이에 맞는 상대경로로 마스터 스타일시트 **`css/standards.css`**와 마스터 공통 스크립트 **`js/standards.js`**를 반드시 최우선 참조한다 (`docs/<카테고리>/`: `../../`, `docs/<카테고리>/<하위>/`: `../../../`).
   - 카드 및 하이라이트 작성 시 `.card-parent`, `.card-nested`, `.kw-highlight` 등 표준 시맨틱 클래스를 적극 활용한다.
   - Highlight.js 구동, `copyCode()` 원클릭 복사, Iframe `sendHeight()` 높이 자동 동기화는 `standards.js`에서 통합 처리하므로 개별 문서에 중복 인라인 JS를 작성하지 않는다.
 - 주요 기술 용어 첫 등장 시 `한글(English, Symbol)` 병기 (예: `은닉 상태(Hidden State, h)`).

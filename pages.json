@@ -1,79 +1,50 @@
 [
   {
-    "label": ".agents",
-    "children": [
-      {
-        "label": "skills",
-        "children": [
-          {
-            "label": "page-studio",
-            "children": [
-              {
-                "label": "resources",
-                "children": [
-                  {
-                    "label": "강의 자료 최종 마스터 템플릿",
-                    "path": ".agents/skills/page-studio/resources/template.html"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "label": "style-standards",
-            "children": [
-              {
-                "label": "resources",
-                "children": [
-                  {
-                    "label": "svg_templates",
-                    "path": ".agents/skills/style-standards/resources/svg_templates.html"
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
     "label": "ai",
     "children": [
+      {
+        "label": "agent",
+        "children": [
+          {
+            "label": "Gemini (Antigravity) 에이전트 설정 가이드",
+            "path": "docs/ai/agent/gemini_agent_guide.html"
+          }
+        ]
+      },
       {
         "label": "cnn",
         "children": [
           {
             "label": "CLIP 개념 개요 - OpenAI 2021",
-            "path": "ai/cnn/clip.html"
+            "path": "docs/ai/cnn/clip.html"
           },
           {
             "label": "CNN (Convolutional Neural Network) — 합성곱 신경망 마스터 가이드",
-            "path": "ai/cnn/cnn.html"
+            "path": "docs/ai/cnn/cnn.html"
           },
           {
             "label": "HuggingFace 모델 활용 - 1. Hugging Face 소개 & 사용법",
-            "path": "ai/cnn/huggingface_1.html"
+            "path": "docs/ai/cnn/huggingface_1.html"
           },
           {
             "label": "HuggingFace 모델 활용 - 2. SANA 이미지 생성",
-            "path": "ai/cnn/huggingface_2.html"
+            "path": "docs/ai/cnn/huggingface_2.html"
           },
           {
             "label": "HuggingFace 모델 활용 - 3. CLIP Zero-shot 분류",
-            "path": "ai/cnn/huggingface_3.html"
+            "path": "docs/ai/cnn/huggingface_3.html"
           },
           {
             "label": "HuggingFace 모델 활용 - 4. ResNet-50 이미지 분류",
-            "path": "ai/cnn/huggingface_4.html"
+            "path": "docs/ai/cnn/huggingface_4.html"
           },
           {
             "label": "Linear Probing &amp; Fine-tuning — 전이학습 전략 가이드",
-            "path": "ai/cnn/linearprobing.html"
+            "path": "docs/ai/cnn/linearprobing.html"
           },
           {
             "label": "Vision Transformer (ViT) — 이미지를 토큰으로 처리하는 아키텍처 가이드",
-            "path": "ai/cnn/vit.html"
+            "path": "docs/ai/cnn/vit.html"
           }
         ]
       },
@@ -82,43 +53,43 @@
         "children": [
           {
             "label": "AI Agent 개념 및 ReAct 아키텍처",
-            "path": "ai/langchain/agent.html"
+            "path": "docs/ai/langchain/agent.html"
           },
           {
             "label": "LangGraph 커스텀 에이전트 설계 및 의사결정 제어 (Part 2)",
-            "path": "ai/langchain/agent_custom.html"
+            "path": "docs/ai/langchain/agent_custom.html"
           },
           {
             "label": "에이전트 신뢰성 및 가드레일 설계 (Part 3)",
-            "path": "ai/langchain/agent_guardrail.html"
+            "path": "docs/ai/langchain/agent_guardrail.html"
           },
           {
             "label": "LangChain 소개",
-            "path": "ai/langchain/langchain.html"
+            "path": "docs/ai/langchain/langchain.html"
           },
           {
             "label": "LangChain &amp; LangGraph + Langfuse Tracing Guide",
-            "path": "ai/langchain/langfuse.html"
+            "path": "docs/ai/langchain/langfuse.html"
           },
           {
             "label": "LangGraph 시각화 및 실무 가이드",
-            "path": "ai/langchain/langgraph.html"
+            "path": "docs/ai/langchain/langgraph.html"
           },
           {
             "label": "Multi-Agent 협업 디자인 패턴",
-            "path": "ai/langchain/multiagent.html"
+            "path": "docs/ai/langchain/multiagent.html"
           },
           {
             "label": "RAG(검색 증강 생성) 기술 소개",
-            "path": "ai/langchain/rag.html"
+            "path": "docs/ai/langchain/rag.html"
           },
           {
             "label": "RAG 시스템 평가 가이드 및 시뮬레이터",
-            "path": "ai/langchain/rag_evaluation.html"
+            "path": "docs/ai/langchain/rag_evaluation.html"
           },
           {
             "label": "RecursiveCharacterTextSplitter 정밀 시뮬레이터",
-            "path": "ai/langchain/recursivechartextspliter.html"
+            "path": "docs/ai/langchain/recursivechartextspliter.html"
           }
         ]
       },
@@ -127,11 +98,11 @@
         "children": [
           {
             "label": "LLM 샘플링 파라미터 — Temperature · Top-k · Top-p 작동 원리 가이드",
-            "path": "ai/llm/llmsampling.html"
+            "path": "docs/ai/llm/llmsampling.html"
           },
           {
             "label": "LLM Role 정리 — System · User · Assistant 마스터 가이드",
-            "path": "ai/llm/roles.html"
+            "path": "docs/ai/llm/roles.html"
           }
         ]
       },
@@ -140,23 +111,23 @@
         "children": [
           {
             "label": "LoRA (Low-Rank Adaptation) 완전 이해 — 동작 원리부터 실무 구현까지",
-            "path": "ai/peft/lora.html"
+            "path": "docs/ai/peft/lora.html"
           },
           {
             "label": "PEFT/QLoRA 데이터 처리 및 포맷팅 가이드",
-            "path": "ai/peft/peft_data_flow.html"
+            "path": "docs/ai/peft/peft_data_flow.html"
           },
           {
             "label": "PTQ & TTP — 추론 양자화와 품질 보정 전략",
-            "path": "ai/peft/ptq.html"
+            "path": "docs/ai/peft/ptq.html"
           },
           {
             "label": "QLoRA — Quantized Low-Rank Adaptation",
-            "path": "ai/peft/qlora.html"
+            "path": "docs/ai/peft/qlora.html"
           },
           {
             "label": "LLM 양자화(Quantization) 핵심 시각화 가이드",
-            "path": "ai/peft/quantize.html"
+            "path": "docs/ai/peft/quantize.html"
           }
         ]
       },
@@ -168,11 +139,11 @@
             "children": [
               {
                 "label": "pandas axis 핵심 이해",
-                "path": "ai/python/pandas/axis.html"
+                "path": "docs/ai/python/pandas/axis.html"
               },
               {
                 "label": "pandas Broadcasting 완벽 이해",
-                "path": "ai/python/pandas/broadcasting.html"
+                "path": "docs/ai/python/pandas/broadcasting.html"
               }
             ]
           }
@@ -183,23 +154,23 @@
         "children": [
           {
             "label": "LSTM (Long Short-Term Memory)",
-            "path": "ai/rnn/lstm.html"
+            "path": "docs/ai/rnn/lstm.html"
           },
           {
             "label": "RNN & Seq2Seq 시각화 및 메커니즘",
-            "path": "ai/rnn/rnn.html"
+            "path": "docs/ai/rnn/rnn.html"
           },
           {
             "label": "텐서 차원(Shape) 변환 원리와 축(dim)의 실무적 이해",
-            "path": "ai/rnn/tensor_dim.html"
+            "path": "docs/ai/rnn/tensor_dim.html"
           },
           {
             "label": "Transformer & Self-Attention 구조와 원리",
-            "path": "ai/rnn/transformer.html"
+            "path": "docs/ai/rnn/transformer.html"
           },
           {
             "label": "BertWordPieceTokenizer — 서브워드 토큰화 & 임베딩",
-            "path": "ai/rnn/wordpiecetokenizer.html"
+            "path": "docs/ai/rnn/wordpiecetokenizer.html"
           }
         ]
       },
@@ -208,22 +179,13 @@
         "children": [
           {
             "label": "Spring AI — Model Context Protocol (MCP) 완전 가이드",
-            "path": "ai/spring/mcp.html"
+            "path": "docs/ai/spring/mcp.html"
           },
           {
             "label": "Spring AI 기반 Custom Agent 설계: Planner-Worker 패턴",
-            "path": "ai/spring/spring_ai.html"
+            "path": "docs/ai/spring/spring_ai.html"
           }
         ]
-      }
-    ]
-  },
-  {
-    "label": "commons",
-    "children": [
-      {
-        "label": "강의 자료 최종 마스터 템플릿",
-        "path": "commons/template.html"
       }
     ]
   },
@@ -232,19 +194,19 @@
     "children": [
       {
         "label": "MySQL Query Cost 비교",
-        "path": "db/mysql_query_cost.html"
+        "path": "docs/db/mysql_query_cost.html"
       },
       {
         "label": "DB 저장 단위: File → Extent → Page → Row",
-        "path": "db/storage_hierachy.html"
+        "path": "docs/db/storage_hierachy.html"
       },
       {
         "label": "Transaction 완벽 가이드",
-        "path": "db/transaction1.html"
+        "path": "docs/db/transaction1.html"
       },
       {
         "label": "Transaction Isolation Level 완벽 가이드",
-        "path": "db/tx_isolationlevel.html"
+        "path": "docs/db/tx_isolationlevel.html"
       }
     ]
   },
@@ -253,23 +215,19 @@
     "children": [
       {
         "label": "GCP 3-tier 아키텍처 개념",
-        "path": "devops/3tierarchitecture.html"
+        "path": "docs/devops/3tierarchitecture.html"
       },
       {
         "label": "GCP 3-Tier 구축 가이드 (무료 플랜 실무형)",
-        "path": "devops/gcp_3tier_guide.html"
+        "path": "docs/devops/gcp_3tier_guide.html"
       },
       {
         "label": "Kubernetes 아키텍처",
-        "path": "devops/kubearchitecture.html"
+        "path": "docs/devops/kubearchitecture.html"
       },
       {
         "label": "Oracle Cloud Always Free 기반 Spring Boot 호스팅 가이드",
-        "path": "devops/oracle_cloud.html"
-      },
-      {
-        "label": "Oracle Cloud ARM 호스팅 가이드 (Spring Boot)",
-        "path": "devops/oracle_cloud_백업.html"
+        "path": "docs/devops/oracle_cloud.html"
       }
     ]
   },
@@ -278,7 +236,7 @@
     "children": [
       {
         "label": "CI/CD 구성 가이드 — GitHub Actions & GitLab CI/CD",
-        "path": "git/cicd.html"
+        "path": "docs/git/cicd.html"
       }
     ]
   },
@@ -287,20 +245,20 @@
     "children": [
       {
         "label": "SOLID 원칙 : Java 예제로 이해하기",
-        "path": "java/solid.html"
+        "path": "docs/java/solid.html"
       },
       {
         "label": "Java 멀티스레드 가이드",
-        "path": "java/thread.html"
+        "path": "docs/java/thread.html"
       }
     ]
   },
   {
-    "label": "jtw",
+    "label": "jwt",
     "children": [
       {
         "label": "인코딩 vs 해싱 vs 암호화 vs 서명",
-        "path": "jtw/encoding.html"
+        "path": "docs/jwt/encoding.html"
       }
     ]
   },
@@ -309,7 +267,7 @@
     "children": [
       {
         "label": "Spring Batch Restart 시각화",
-        "path": "spring_batch/batch_process.html"
+        "path": "docs/spring_batch/batch_process.html"
       }
     ]
   },
@@ -321,23 +279,23 @@
         "children": [
           {
             "label": "서블릿(Servlet) 기초 및 백엔드 아키텍처 핵심 요약",
-            "path": "summary/servlet/01_servlet_1_summary.html"
+            "path": "docs/summary/servlet/01_servlet_1_summary.html"
           },
           {
             "label": "서블릿(Servlet) 심화: Front Controller, Filter, Listener, Multi-Thread 핵심 요약",
-            "path": "summary/servlet/02_servlet_2_summary.html"
+            "path": "docs/summary/servlet/02_servlet_2_summary.html"
           },
           {
             "label": "JSP &amp; MVC 아키텍처 핵심 요약 및 복습 가이드",
-            "path": "summary/servlet/03_jsp_summary.html"
+            "path": "docs/summary/servlet/03_jsp_summary.html"
           },
           {
             "label": "EL &amp; JSTL 및 페이지 모듈화 핵심 요약",
-            "path": "summary/servlet/04_el_jstl_summary.html"
+            "path": "docs/summary/servlet/04_el_jstl_summary.html"
           },
           {
             "label": "백엔드 상태 관리: Cookie &amp; Session, 예외 처리 아키텍처 핵심 요약",
-            "path": "summary/servlet/05_session_cookie_summary.html"
+            "path": "docs/summary/servlet/05_session_cookie_summary.html"
           }
         ]
       }
@@ -348,7 +306,7 @@
     "children": [
       {
         "label": "EXPLAIN FORMAT=JSON 시각화 도구",
-        "path": "tools/execution_plan_explain.html"
+        "path": "docs/tools/execution_plan_explain.html"
       }
     ]
   },
@@ -357,7 +315,7 @@
     "children": [
       {
         "label": "seo",
-        "path": "vue/seo.html"
+        "path": "docs/vue/seo.html"
       }
     ]
   }

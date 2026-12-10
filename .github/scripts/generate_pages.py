@@ -12,11 +12,12 @@ import re
 import json
 
 # ── 설정 ──────────────────────────────────────────
-ROOT_DIR = "."                          # 스캔 루트 (저장소 루트)
+ROOT_DIR = "docs"                       # 스캔 루트 (콘텐츠 전용 폴더)
 OUTPUT_FILE = "pages.json"             # 출력 파일
 EXCLUDE_FILES = {"index.html", "404.html"}   # 제외할 파일명
-EXCLUDE_DIRS = {".git", ".github", "node_modules", "_site"}  # 제외할 폴더
+EXCLUDE_DIRS = {".git", ".github", ".agents", "node_modules", "_site"}  # 제외할 폴더
 EXCLUDE_PREFIX = "_"                   # 이 문자로 시작하는 파일/폴더 제외
+EXCLUDE_SUFFIXES = ("_백업.html",)      # 임시 백업 파일 제외
 SCAN_EXTENSIONS = {".html", ".htm"}    # 스캔할 확장자
 # ──────────────────────────────────────────────────
 
@@ -63,7 +64,7 @@ def scan_dir(abs_path, rel_path):
             ext = os.path.splitext(name)[1].lower()
             if ext not in SCAN_EXTENSIONS:
                 continue
-            if name in EXCLUDE_FILES:
+            if name in EXCLUDE_FILES or name.endswith(EXCLUDE_SUFFIXES):
                 continue
 
             file_rel = f"{rel_path}/{name}" if rel_path else name
@@ -77,7 +78,8 @@ def scan_dir(abs_path, rel_path):
 
 
 def main():
-    tree = scan_dir(ROOT_DIR, "")
+    rel_root = "" if ROOT_DIR in (".", "./", "") else ROOT_DIR.strip("/")
+    tree = scan_dir(ROOT_DIR, rel_root)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(tree, f, ensure_ascii=False, indent=2)
     print(f"✅ {OUTPUT_FILE} 생성 완료 — {len(tree)}개 최상위 항목")

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini (Antigravity) 에이전트 설정 가이드</title>
+
+    <!-- 1. 외부 라이브러리 & 마스터 표준 스타일시트 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <link rel="stylesheet" href="../../../css/standards.css">
+
+    <!-- 2. 문서 전용 보조 스타일 (타이포그래피 계층 침해 금지) -->
+    <style>
+        .accent-top-slate { border-top: 3px solid #64748b; }
+        .accent-top-blue { border-top: 3px solid #0d6efd; }
+        .accent-top-amber { border-top: 3px solid #f59e0b; }
+        .accent-top-green { border-top: 3px solid #16a34a; }
+        .accent-top-purple { border-top: 3px solid #7c3aed; }
+        .table-guide thead th {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .table-guide td, .table-guide th {
+            padding: 12px 14px;
+            vertical-align: middle;
+        }
+        .summary-box {
+            background-color: #eff6ff;
+            border: 1px solid #93c5fd;
+            border-radius: 14px;
+            padding: 28px;
+            margin-top: 48px;
+        }
+        .summary-box h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+        code {
+            font-family: 'Fira Code', monospace;
+            color: #0f172a;
+            background-color: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+        pre code {
+            background-color: #f8fafc;
+            color: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- [마스터 표준 플로팅 목차 (TOC Drawer)] -->
+    <nav class="toc-drawer" aria-label="문서 목차">
+        <div class="toc-handle">CONTENTS ☰</div>
+        <div class="toc-content">
+            <h5><i class="fa-solid fa-book-bookmark text-primary me-2"></i>문서 목차</h5>
+            <ul>
+                <li><a href="#sec-platform"><i class="fa-solid fa-layer-group text-primary me-2"></i>1. 플랫폼 개요</a></li>
+                <li><a href="#sec-concepts"><i class="fa-solid fa-diagram-project text-primary me-2"></i>2. 핵심 개념 비교 및 관계</a></li>
+                <li><a href="#sec-components"><i class="fa-solid fa-cubes text-primary me-2"></i>3. 구성 요소별 상세 설명</a></li>
+                <li><a href="#sec-scope"><i class="fa-solid fa-sliders text-primary me-2"></i>4. 전역 vs 프로젝트 설정</a></li>
+                <li><a href="#sec-extras"><i class="fa-solid fa-toolbox text-primary me-2"></i>5. 추가 구성 및 명령어</a></li>
+                <li><a href="#sec-structure"><i class="fa-solid fa-folder-tree text-primary me-2"></i>6. 추천 폴더 구조</a></li>
+                <li><a href="#summary"><i class="fa-solid fa-circle-check text-primary me-2"></i>핵심 요약</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container-custom">
+        <article>
+            <!-- 헤더 -->
+            <header id="header" class="mb-5">
+                <h1>Gemini (Antigravity) 에이전트 설정 가이드</h1>
+                <p class="text-secondary">AI 코딩 에이전트에게 프로젝트 맥락, 코딩 규칙, 반복 작업 절차를 효율적으로 전달하기 위한 핵심 개념(<code>AGENTS.md</code>, <code>GEMINI.md</code>, <code>Rule</code>, <code>Skill</code>)과 구성 방법을 Google Antigravity 생태계 기준으로 정리한다.</p>
+            </header>
+
+            <!-- ========================================================================= -->
+            <!-- 1. 플랫폼 개요: Gemini CLI vs. Google Antigravity                          -->
+            <!-- ========================================================================= -->
+            <section id="sec-platform">
+                <h2 id="toc-1"><i class="fa-solid fa-layer-group text-primary me-2"></i>1. 플랫폼 개요: Gemini CLI vs. Google Antigravity</h2>
+                <p>원래 터미널 전용 명령줄 인터페이스(Command Line Interface, CLI)인 <strong>Gemini CLI</strong>와 에이전트 통합 개발 환경(Integrated Development Environment, IDE)인 <strong>Antigravity</strong>는 별도 도구였으나, 2026년 6월 개인용 Gemini CLI 지원 종료 이후 <span class="kw-highlight-blue">Google Antigravity(IDE + Antigravity CLI 통합)</span>로 일원화되었다.</p>
+
+                <!-- 2칼럼 요약 비교 카드 -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="card-parent accent-top-slate h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">구버전 환경</span>
+                                <span class="badge bg-secondary">Legacy</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-terminal text-secondary me-2"></i>Gemini CLI</h5>
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-2"><strong>형태</strong>: 터미널 전용 CLI 도구</li>
+                                <li class="mb-2"><strong>지원 상태</strong>: 개인 무료 및 Pro·Ultra 지원 종료 (유료 API·엔터프라이즈만 유지)</li>
+                                <li class="mb-2"><strong>핵심 기능</strong>: 터미널 기반 파일 수정 및 명령어 실행</li>
+                                <li><strong>설정 체계</strong>: <code>GEMINI.md</code>, <code>SKILL.md</code> 중심 구성</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card-parent accent-top-blue h-100 mb-0">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="meta-label">현재 통합 플랫폼</span>
+                                <span class="badge bg-primary">Current Standard</span>
+                            </div>
+                            <h5 class="mb-3"><i class="fa-solid fa-rocket text-primary me-2"></i>Google Antigravity</h5>
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-2"><strong>형태</strong>: 에이전트 IDE(데스크톱 앱) 및 Antigravity CLI 통합</li>
+                                <li class="mb-2"><strong>지원 상태</strong>: 구글의 메인 에이전트 개발 플랫폼</li>
+                                <li class="mb-2"><strong>핵심 기능</strong>: 멀티 에이전트 실행, 구현 계획(Plan) 리뷰, 브라우저 제어·테스트, 아티팩트(Artifacts) 생성</li>
+                                <li><strong>설정 체계</strong>: 기존 <code>GEMINI.md</code> 호환 및 조건부 <code>Rule</code>(<code>.agents/rules/</code>) 정식 지원</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 상세 비교 테이블 -->
+                <div class="card-parent">
+                    <h5 class="mb-3"><i class="fa-solid fa-table text-primary me-2"></i>플랫폼 상세 비교표</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-guide mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 18%;">구분</th>
+                                    <th style="width: 38%;">Gemini CLI (구버전)</th>
+                                    <th style="width: 44%;">Google Antigravity (현재 통합 플랫폼)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold">형태</td>
+                                    <td>터미널 전용 CLI</td>
+                                    <td><strong>에이전트 IDE(데스크톱 앱)</strong> + <strong>Antigravity CLI</strong> 통합</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">현재 상태</td>
+                                    <td>개인 무료/Pro·Ultra 지원 종료 (유료 API·엔터프라이즈만 유지)</td>
+                                    <td>구글의 메인 에이전트 개발 플랫폼</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">핵심 기능</td>
+                                    <td>터미널 기반 파일 수정 및 명령어 실행</td>
+                                    <td>멀티 에이전트 실행, 구현 계획(Plan) 리뷰, 브라우저 제어·테스트, 아티팩트(Artifacts) 생성</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">설정 호환</td>
+                                    <td><code>GEMINI.md</code>, <code>SKILL.md</code> 중심</td>
+                                    <td>기존 <code>GEMINI.md</code> 호환 + 조건부 <code>Rule</code>(<code>.agents/rules/</code>) 정식 지원</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 2. 핵심 개념 비교 및 관계                                                  -->
+            <!-- ========================================================================= -->
+            <section id="sec-concepts">
+                <h2 id="toc-2"><i class="fa-solid fa-diagram-project text-primary me-2"></i>2. 핵심 개념 비교 및 관계</h2>
+                <p><code>AGENTS.md</code>(<code>GEMINI.md</code>)가 프로젝트 전반을 지탱하는 가장 넓은 기반을 이루며, <span class="kw-highlight-yellow">Rule과 Skill은 상하 관계가 아니라 역할(축)이 서로 다른 개념</span>이다.</p>
+
+                <!-- 1:1 제로 스케일 SVG: 3축 개념 구조 다이어그램 (1240px) -->
+                <div class="card-parent">
+                    <h5 class="mb-3"><i class="fa-solid fa-sitemap text-primary me-2"></i>3대 핵심 개념 구조 (기반 · 수평 축 · 수직 축)</h5>
+                    <div class="svg-container">
+                        <svg width="100%" height="280" viewBox="0 0 1240 280" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arr-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L8,3 z" fill="#d97706"/>
+                                </marker>
+                                <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L8,3 z" fill="#16a34a"/>
+                                </marker>
+                            </defs>
+
+                            <!-- 좌상단: 수평 축 (Rule) -->
+                            <rect x="40" y="20" width="540" height="118" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+                            <text x="310" y="48" font-size="16" font-weight="bold" fill="#b45309" text-anchor="middle" dominant-baseline="central">수평 축 (항상 · 조건부 감시): Rule</text>
+                            <text x="310" y="78" font-size="14" fill="#78350f" text-anchor="middle" dominant-baseline="central">네이밍 · 금지 사항 · 파일별 코딩 컨벤션</text>
+                            <rect x="170" y="98" width="280" height="26" rx="6" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+                            <text x="310" y="111" font-size="14" font-weight="bold" fill="#92400e" text-anchor="middle" dominant-baseline="central">제약 · 기준 (가드레일 역할)</text>
+
+                            <!-- 우상단: 수직 축 (Skill) -->
+                            <rect x="660" y="20" width="540" height="118" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                            <text x="930" y="48" font-size="16" font-weight="bold" fill="#15803d" text-anchor="middle" dominant-baseline="central">수직 축 (필요 시 온디맨드 실행): Skill</text>
+                            <text x="930" y="78" font-size="14" fill="#14532d" text-anchor="middle" dominant-baseline="central">단계별 작업 절차 · 보조 스크립트 · 결과물 템플릿</text>
+                            <rect x="790" y="98" width="280" height="26" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+                            <text x="930" y="111" font-size="14" font-weight="bold" fill="#166534" text-anchor="middle" dominant-baseline="central">업무 매뉴얼 (실행 워크플로우)</text>
+
+                            <!-- 독립 관계 표시 -->
+                            <line x1="592" y1="79" x2="648" y2="79" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+                            <text x="620" y="62" font-size="14" font-weight="bold" fill="#64748b" text-anchor="middle" dominant-baseline="central">독립 축</text>
+
+                            <!-- 기반 → 두 축 연결선 -->
+                            <line x1="310" y1="184" x2="310" y2="144" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr-amber)"/>
+                            <line x1="930" y1="184" x2="930" y2="144" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-green)"/>
+
+                            <!-- 하단: 바닥 전역 기반 (GEMINI.md / AGENTS.md) -->
+                            <rect x="40" y="186" width="1160" height="76" rx="12" fill="#eff6ff" stroke="#0d6efd" stroke-width="2"/>
+                            <text x="620" y="212" font-size="16" font-weight="bold" fill="#1d4ed8" text-anchor="middle" dominant-baseline="central">바닥 (전역 기반): GEMINI.md / AGENTS.md</text>
+                            <text x="620" y="240" font-size="14" fill="#1e3a8a" text-anchor="middle" dominant-baseline="central">프로젝트 구조 · 빌드/테스트 명령어 · 핵심 아키텍처 (항상 적용되는 기본 온보딩 가이드)</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 핵심 개념 비교 테이블 -->
+                <div class="card-parent">
+                    <h5 class="mb-3"><i class="fa-solid fa-scale-balanced text-primary me-2"></i>역할 및 적용 시점 비교</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-guide mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 24%;">구분</th>
+                                    <th style="width: 30%;">핵심 질문</th>
+                                    <th style="width: 24%;">적용 시점</th>
+                                    <th style="width: 22%;">성격</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>GEMINI.md</code> / <code>AGENTS.md</code></td>
+                                    <td>"이 프로젝트는 어떤 곳인가?"</td>
+                                    <td>항상 (기본 컨텍스트)</td>
+                                    <td><strong>온보딩 가이드</strong> (전체 지도)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Rule</code></td>
+                                    <td>"작업할 때 <strong>무엇을 지켜야</strong> 하는가?"</td>
+                                    <td>상시 또는 특정 파일 패턴 매칭 시 자동</td>
+                                    <td><strong>제약·기준</strong> (가드레일)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Skill</code></td>
+                                    <td>"이 특정 업무를 <strong>어떤 절차로</strong> 처리할까?"</td>
+                                    <td>관련 작업 요청 시 온디맨드 로드</td>
+                                    <td><strong>업무 매뉴얼</strong> (실행 워크플로우)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 원리 요약 박스 -->
+                <div class="principle-box">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-primary me-2">핵심 요약</span>
+                        <span class="fw-bold">역할 분리 기준</span>
+                    </div>
+                    <p class="mb-0">프로젝트 전체 설명은 <span class="kw-highlight-blue">GEMINI.md (AGENTS.md)</span>, 준수해야 할 기준은 <span class="kw-highlight-yellow">Rule</span>, 수행할 작업 절차는 <span class="kw-highlight-green">Skill</span>로 명확히 분리하여 구성한다.</p>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 3. 구성 요소별 상세 설명                                                   -->
+            <!-- ========================================================================= -->
+            <section id="sec-components">
+                <h2 id="toc-3"><i class="fa-solid fa-cubes text-primary me-2"></i>3. 구성 요소별 상세 설명</h2>
+                <p>각 설정 요소는 에이전트 컨텍스트에 적재되는 시점과 제어 방식이 다르므로, 목적에 맞는 파일 위치와 트리거 옵션을 정확히 이해해야 한다.</p>
+
+                <!-- 3-1. GEMINI.md / AGENTS.md -->
+                <div class="card-parent accent-top-blue">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="meta-label">구성 요소 01</span>
+                        <span class="badge bg-primary">상시 지침</span>
+                    </div>
+                    <h5 class="mb-2"><i class="fa-solid fa-file-lines text-primary me-2"></i>GEMINI.md / AGENTS.md</h5>
+                    <p class="mb-3">매 턴마다 시스템 프롬프트(System Prompt)에 자동 포함되는 프로젝트 기본 지침서이다.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">포함 정보</div>
+                                <h6 class="mb-2">주요 작성 내용</h6>
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-1">기술 스택 및 디렉터리 구조</li>
+                                    <li class="mb-1">빌드·테스트·린트 실행 명령어</li>
+                                    <li>자주 발생하는 함정(Gotchas) 안내</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">동작 및 호환성</div>
+                                <h6 class="mb-2">계층 동작 및 타 도구 호환</h6>
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-1">전역 ➔ 프로젝트 루트 ➔ 하위 폴더 계층 병합 동작</li>
+                                    <li class="mb-1">타 AI 도구와 호환 필요 시 <code>AGENTS.md</code> 사용 가능</li>
+                                    <li><code>.gemini/settings.json</code> 내 <code>"contextFileName": "AGENTS.md"</code> 지정 지원</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3-2. Rule -->
+                <div class="card-parent accent-top-amber">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="meta-label">구성 요소 02</span>
+                        <span class="badge bg-warning text-dark">조건부 규칙</span>
+                    </div>
+                    <h5 class="mb-2"><i class="fa-solid fa-shield-halved text-warning me-2"></i>Rule (조건부 규칙)</h5>
+                    <p class="mb-3">특정 파일이나 작업 상황에서 반드시 준수해야 할 제약 조건과 코딩 컨벤션을 정의한다. 전역 경로는 <code>~/.gemini/config/rules/*.md</code>, 프로젝트 경로는 <code>./.agents/rules/*.md</code>에 배치한다.</p>
+
+                    <div class="card-category mb-2">YAML Frontmatter 트리거 옵션 4종</div>
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">상시 모드</div>
+                                <h6 class="mb-2"><code>always_on</code></h6>
+                                <p class="mb-0">매 턴 항상 자동 적용</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">패턴 매칭</div>
+                                <h6 class="mb-2"><code>glob</code></h6>
+                                <p class="mb-0">특정 파일 패턴(예: <code>*.java</code>, <code>*.vue</code>) 작업 시에만 적용</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">자율 판단</div>
+                                <h6 class="mb-2"><code>model_decision</code></h6>
+                                <p class="mb-0">설명을 참고해 에이전트가 필요 시 판단하여 로드</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">수동 호출</div>
+                                <h6 class="mb-2"><code>manual</code></h6>
+                                <p class="mb-0">채팅에서 <code>@</code>로 직접 호출할 때만 적용</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3-3. Skill -->
+                <div class="card-parent accent-top-green">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="meta-label">구성 요소 03</span>
+                        <span class="badge bg-success">온디맨드 작업 모듈</span>
+                    </div>
+                    <h5 class="mb-2"><i class="fa-solid fa-wand-magic-sparkles text-success me-2"></i>Skill (온디맨드 작업 모듈)</h5>
+                    <p class="mb-3">반복적인 도메인 작업의 워크플로우(Workflow), 보조 스크립트, 참고 자료를 하나로 묶은 패키지이다. 전역 경로는 <code>~/.gemini/skills/&lt;이름&gt;/SKILL.md</code>, 프로젝트 경로는 <code>./.agents/skills/&lt;이름&gt;/SKILL.md</code>를 사용한다.</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">토큰 최적화</div>
+                                <h6 class="mb-2">온디맨드 본문 로드</h6>
+                                <p class="mb-0">평소 YAML frontmatter의 <code>name</code>과 <code>description</code>만 경량 인지 및 관련 요청 시 본문 로드</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">패키지 번들링</div>
+                                <h6 class="mb-2">보조 리소스 동봉</h6>
+                                <p class="mb-0">동일 폴더 내 <code>scripts/</code>, <code>references/</code>, <code>assets/</code> 디렉터리 통합 보관</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">실행 편의성</div>
+                                <h6 class="mb-2">슬래시 명령어 직접 실행</h6>
+                                <p class="mb-0">CLI 및 채팅 환경에서 <code>/</code> 슬래시 명령어를 통한 직접 실행 지원</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 4. 전역 설정 vs. 프로젝트 설정                                             -->
+            <!-- ========================================================================= -->
+            <section id="sec-scope">
+                <h2 id="toc-4"><i class="fa-solid fa-sliders text-primary me-2"></i>4. 전역 설정 vs. 프로젝트 설정</h2>
+                <p>전역 설정 위에 프로젝트 설정이 계층적으로 병합되며, <span class="kw-highlight-blue">설정 간 충돌 시 더 구체적인 프로젝트 및 하위 폴더 설정이 우선</span>한다.</p>
+
+                <!-- 1:1 제로 스케일 SVG: 계층 병합 및 우선순위 파이프라인 (1240px) -->
+                <div class="card-parent">
+                    <h5 class="mb-3"><i class="fa-solid fa-arrow-trend-up text-primary me-2"></i>계층 병합 및 우선순위 적용 흐름</h5>
+                    <div class="svg-container">
+                        <svg width="100%" height="160" viewBox="0 0 1240 160" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L8,3 z" fill="#0d6efd"/>
+                                </marker>
+                            </defs>
+
+                            <rect x="30" y="24" width="320" height="66" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+                            <text x="190" y="47" font-size="16" font-weight="bold" fill="#334155" text-anchor="middle" dominant-baseline="central">1. 전역 설정 (개인 PC 전체)</text>
+                            <text x="190" y="70" font-size="14" fill="#64748b" text-anchor="middle" dominant-baseline="central">~/.gemini/ (기본 작업 습관)</text>
+                            <line x1="350" y1="57" x2="432" y2="57" stroke="#0d6efd" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+
+                            <rect x="440" y="24" width="350" height="66" rx="10" fill="#eff6ff" stroke="#0d6efd" stroke-width="1.8"/>
+                            <text x="615" y="47" font-size="16" font-weight="bold" fill="#1d4ed8" text-anchor="middle" dominant-baseline="central">2. 프로젝트 루트 설정</text>
+                            <text x="615" y="70" font-size="14" fill="#1e40af" text-anchor="middle" dominant-baseline="central">./GEMINI.md · ./.agents/ (팀 공유)</text>
+                            <line x1="790" y1="57" x2="872" y2="57" stroke="#0d6efd" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+
+                            <rect x="880" y="24" width="330" height="66" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                            <text x="1045" y="47" font-size="16" font-weight="bold" fill="#15803d" text-anchor="middle" dominant-baseline="central">3. 하위 폴더 세부 설정</text>
+                            <text x="1045" y="70" font-size="14" fill="#166534" text-anchor="middle" dominant-baseline="central">./backend/GEMINI.md (최우선 적용)</text>
+
+                            <line x1="60" y1="130" x2="1175" y2="130" stroke="#0d6efd" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-blue)"/>
+                            <text x="620" y="116" font-size="14" font-weight="bold" fill="#0d6efd" text-anchor="middle" dominant-baseline="central">구체적인 범위일수록 높은 우선순위 (충돌 시 상위 설정 오버라이드)</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 전역 vs 프로젝트 경로 비교표 -->
+                <div class="card-parent">
+                    <h5 class="mb-3"><i class="fa-solid fa-code-compare text-primary me-2"></i>설정 범위별 파일 경로 및 Git 관리 여부</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-guide mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 18%;">구분</th>
+                                    <th style="width: 38%;">전역 설정 (내 PC 전체 적용)</th>
+                                    <th style="width: 44%;">프로젝트 설정 (해당 저장소만 적용)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold">기본 지침</td>
+                                    <td><code>~/.gemini/GEMINI.md</code></td>
+                                    <td><code>./GEMINI.md</code> (또는 <code>AGENTS.md</code>)<br>하위 폴더별 <code>./backend/GEMINI.md</code> 가능</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Rule</td>
+                                    <td><code>~/.gemini/config/rules/*.md</code></td>
+                                    <td><code>./.agents/rules/*.md</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Skill</td>
+                                    <td><code>~/.gemini/skills/&lt;이름&gt;/SKILL.md</code></td>
+                                    <td><code>./.agents/skills/&lt;이름&gt;/SKILL.md</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Git 관리</td>
+                                    <td><span class="kw-highlight-red">X</span> 개인 로컬 전용</td>
+                                    <td><span class="kw-highlight-green">O</span> 저장소 커밋을 통한 팀원 공유</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 배치 기준 카드 -->
+                <div class="card-parent">
+                    <h5 class="mb-3"><i class="fa-solid fa-compass text-primary me-2"></i>설정 항목별 배치 가이드</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">전역 설정 ("나의 작업 습관")</div>
+                                <h6 class="mb-2">개인 선호 및 범용 워크플로우</h6>
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-1">기본 답변 언어 설정 (한국어)</li>
+                                    <li class="mb-1">코드 수정 전 구현 계획 공유 요청</li>
+                                    <li>개인용 Git 커밋 메시지 작성 및 문서 요약 스킬</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card-nested">
+                                <div class="card-category mb-1">프로젝트 설정 ("이 프로젝트의 규칙과 환경")</div>
+                                <h6 class="mb-2">저장소 종속 규칙 및 팀 표준</h6>
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-1">프로젝트 기술 스택 및 빌드·테스트 명령어</li>
+                                    <li class="mb-1">팀 공통 코딩 컨벤션</li>
+                                    <li>프로젝트 전용 배포 및 테스트 생성 스킬</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 5. 추가로 알아두면 좋은 기본 구성                                          -->
+            <!-- ========================================================================= -->
+            <section id="sec-extras">
+                <h2 id="toc-5"><i class="fa-solid fa-toolbox text-primary me-2"></i>5. 추가로 알아두면 좋은 기본 구성</h2>
+                <p>기본 지침과 규칙, 스킬 외에도 에이전트의 실행 환경 제어, 탐색 범위 제한, 외부 도구 연동 및 런타임 상태 점검을 위한 필수 구성 요소가 제공된다.</p>
+
+                <!-- 3대 추가 구성 요소 카드 -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-blue h-100 mb-0">
+                            <div class="meta-label mb-1">환경 설정</div>
+                            <h5 class="mb-2"><i class="fa-solid fa-gear text-primary me-2"></i>.gemini/settings.json</h5>
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-1">기본 사용 모델 지정</li>
+                                <li class="mb-1"><code>contextFileName</code> 변경 설정</li>
+                                <li>외부 도구(MCP 서버) 연결 관리</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-slate h-100 mb-0">
+                            <div class="meta-label mb-1">탐색 제외 목록</div>
+                            <h5 class="mb-2"><i class="fa-solid fa-eye-slash text-secondary me-2"></i>.geminiignore</h5>
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-1"><code>.gitignore</code>와 동일한 패턴 문법 적용</li>
+                                <li class="mb-1">대용량 빌드 산출물·로그·민감 설정 파일 제외</li>
+                                <li>불필요한 토큰 소모 절감 및 보안 유지</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card-parent accent-top-purple h-100 mb-0">
+                            <div class="meta-label mb-1">외부 시스템 연동</div>
+                            <h5 class="mb-2"><i class="fa-solid fa-plug text-primary me-2"></i>MCP</h5>
+                            <ul class="mb-0 ps-3">
+                                <li class="mb-1">모델 컨텍스트 프로토콜(Model Context Protocol, MCP) 표준 규격</li>
+                                <li class="mb-1">DB, GitHub, Google Drive, Slack 등 외부 시스템 직접 통신</li>
+                                <li><code>Skill</code>이 작업 절차라면, <code>MCP</code>는 외부 도구(손발) 역할</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 주요 슬래시 명령어 테이블 -->
+                <div class="card-parent">
+                    <h5 class="mb-3"><i class="fa-solid fa-slash text-primary me-2"></i>주요 슬래시 명령어</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-guide mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30%;">명령어</th>
+                                    <th style="width: 70%;">기능 및 활용 목적</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>/memory show</code></td>
+                                    <td>현재 로드된 <code>GEMINI.md</code> 내용 확인 (디버깅 용도)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>/memory refresh</code></td>
+                                    <td>수정한 <code>GEMINI.md</code> 내용 즉시 재반영</td>
+                                </tr>
+                                <tr>
+                                    <td><code>/skills list</code> / <code>/skills reload</code></td>
+                                    <td>등록된 스킬 목록 확인 및 새로고침</td>
+                                </tr>
+                                <tr>
+                                    <td><code>/trust</code></td>
+                                    <td>프로젝트 내 로컬 스킬 로드 허용</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================================= -->
+            <!-- 6. 추천 프로젝트 폴더 구조                                                 -->
+            <!-- ========================================================================= -->
+            <section id="sec-structure">
+                <h2 id="toc-6"><i class="fa-solid fa-folder-tree text-primary me-2"></i>6. 추천 프로젝트 폴더 구조</h2>
+                <p>전역 설정과 분리하여 저장소에 커밋하고 팀 전체가 동일한 에이전트 동작을 공유할 수 있는 표준 프로젝트 폴더 구조이다.</p>
+
+                <div class="card-parent">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0"><i class="fa-solid fa-folder-open text-primary me-2"></i>표준 디렉터리 레이아웃</h5>
+                        <button type="button" class="btn btn-sm btn-outline-secondary bg-white" onclick="copyCode(this, 'code-folder-tree')">
+                            <i class="fa-regular fa-copy me-1"></i>복사
+                        </button>
+                    </div>
+                    <pre class="mb-0"><code id="code-folder-tree" class="language-plaintext">my-project/
+├── GEMINI.md                      # 프로젝트 공통 규칙, 빌드/테스트 명령어 (또는 AGENTS.md)
+├── .geminiignore                  # AI 탐색 제외 파일/폴더
+├── .gemini/
+│   ├── settings.json              # 프로젝트별 설정 및 MCP 연결
+│   └── styleguide.md              # (GitHub PR 리뷰 사용 시) 코드 리뷰 기준
+└── .agents/
+    ├── rules/                     # 조건부 코딩 규칙 (glob, model_decision 등)
+    │   └── backend-java.md
+    └── skills/                    # 프로젝트 전용 작업 매뉴얼
+        └── create-api/
+            ├── SKILL.md
+            └── scripts/</code></pre>
+                </div>
+            </section>
+
+            <!-- 핵심 요약 -->
+            <footer id="summary" class="summary-box">
+                <h2 class="mb-3"><i class="fa-solid fa-circle-check me-2"></i>핵심 요약</h2>
+                <ul class="mb-0 ps-3">
+                    <li class="mb-2"><strong>플랫폼 일원화</strong>: Google Antigravity 기반의 IDE·CLI 통합 환경 및 조건부 <code>Rule</code> 정식 지원</li>
+                    <li class="mb-2"><strong>3대 축 역할 분리</strong>: 전체 맥락은 <code>GEMINI.md</code>(<code>AGENTS.md</code>), 제약 기준은 <code>Rule</code>, 작업 절차는 <code>Skill</code>로 구분</li>
+                    <li class="mb-2"><strong>계층 병합 우선순위</strong>: 전역 ➔ 프로젝트 루트 ➔ 하위 폴더 순으로 병합되며 구체적인 설정이 우선 적용</li>
+                    <li><strong>운영 및 확장 도구</strong>: <code>.gemini/settings.json</code>, <code>.geminiignore</code>, <code>MCP</code> 및 슬래시 명령어(<code>/memory</code>, <code>/skills</code>, <code>/trust</code>) 연계 활용</li>
+                </ul>
+            </footer>
+        </article>
+    </div>
+
+    <!-- 스크립트 로드 (하단 배치 및 순서 보장) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- 마스터 표준 공통 스크립트 -->
+    <script src="../../../js/standards.js"></script>
+</body>
+</html>

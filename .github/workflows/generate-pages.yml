@@ -6,8 +6,8 @@ on:
       - main          # main 브랜치에 push될 때 실행
       - master        # master 브랜치도 지원
     paths:
-      - '**/*.html'   # HTML 파일이 변경될 때만 실행
-      - '**/*.htm'
+      - 'docs/**/*.html'   # docs 하위 HTML 파일이 변경될 때만 실행
+      - 'docs/**/*.htm'
       - '.github/scripts/generate_pages.py'  # 스크립트 변경 시도 실행
 
   workflow_dispatch:  # 수동 실행 버튼

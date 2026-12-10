@@ -21,8 +21,8 @@ description: github-pages 프로젝트에서 강의 자료 및 기술 문서 HTM
 
 ### [모드 A] 신규 페이지 작성 (Create Mode)
 1. **1단계: 템플릿 복제 및 메타 구성**
-   - [resources/template.html](./resources/template.html)을 복사하여 대상 파일 생성.
-   - 마스터 스타일시트 **`<link rel="stylesheet" href="/css/standards.css">`** 및 공통 스크립트 **`<script src="/js/standards.js"></script>`** (또는 상대경로) 필수 참조 확인.
+   - 모든 신규 HTML 문서는 `docs/<카테고리>/` 하위에 생성하며, [resources/template.html](./resources/template.html)을 복사하여 골격 구성.
+   - 문서 깊이에 맞는 상대경로로 마스터 스타일시트 **`css/standards.css`** 및 공통 스크립트 **`js/standards.js`** 필수 참조 확인 (`docs/<카테고리>/`: `../../`, `docs/<카테고리>/<하위>/`: `../../../`).
    - 제목(`<h1>`), 메타 태그, TOC Drawer 목차 항목 1차 구성.
 2. **2단계: 서술 본문 및 텍스트 작성**
    - 본문 서술 단락(`<p>`): 정갈한 문어체 평서형(`~한다.`, `~이다.`) 적용.
