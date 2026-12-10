@@ -31,6 +31,7 @@ description: github-pages 프로젝트에서 강의 자료 및 기술 문서 HTM
 3. **3단계: 시각화 및 수식 자산 코딩**
    - 정밀 구조도(~8노드 이하)는 부모 컨테이너와 1:1 제로 스케일 SVG(`710px`, `780px`, `1240px`)로 제작.
    - 복잡한 흐름도·시퀀스·상태도(8~15노드)는 `.diagram-shell` + Mermaid(`standards.js` 줌/팬 자동 지원) 활용, 15노드 이상은 하이브리드 패턴(간략 Mermaid + `.card-nested` 상세 분해) 적용.
+   - 도입부 개념 요약·화이트보드 스케치·인포그래픽 일러스트가 효과적인 경우 **[visual-explainer 스킬](../visual-explainer/SKILL.md)**을 연계해 `images/` 하위에 PNG를 생성·삽입할 수 있음.
    - LaTeX(`$...$`) 대신 Unicode 및 HTML 태그(`<sub>`, `<sup>`, `<code>`) 활용.
 4. **4단계: 브라우저 렌더링 및 완성도 자체 점검**
    - 폰트 계층, 레이아웃 정렬 및 동작 무결성 점검.
