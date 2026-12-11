@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>긴급 장애 출동 TOP 6: 실전 트러블슈팅 퀴즈</title>
+  <style>
+    :root {
+      --bg-app: #F1F5F9;
+      --surface: #FFFFFF;
+      --border-ui: #CBD5E1;
+      --text-main: #0F172A;
+      --text-sub: #334155;
+      --text-muted: #64748B;
+
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #6EE7B7;
+      --amber-soft: #FEF3C7;
+      --amber-border: #F59E0B;
+      --crimson: #DC2626;
+      --crimson-soft: #FEF2F2;
+      --crimson-border: #FCA5A5;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ── App Shell (16:9 Projector Fullscreen) ── */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      padding: clamp(8px, 1vh, 14px) clamp(12px, 1.2vw, 20px);
+      gap: clamp(8px, 1vh, 14px);
+    }
+
+    /* ── Top Header ── */
+    .app-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-ui);
+      border-radius: var(--radius-lg);
+      padding: clamp(8px, 0.95vh, 13px) clamp(14px, 1.4vw, 22px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .header-emblem {
+      width: clamp(34px, 2.3vw, 42px);
+      height: clamp(34px, 2.3vw, 42px);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #DC2626 0%, #EA580C 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+    }
+
+    .header-title {
+      font-size: clamp(18px, 1.38vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .mission-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FEF2F2 0%, #FFEDD5 100%);
+      border: 1.5px solid #F97316;
+      color: #9A3412;
+      border-radius: 999px;
+      padding: clamp(6px, 0.7vh, 9px) clamp(12px, 1.1vw, 18px);
+      font-size: clamp(13px, 0.94vw, 17px);
+      font-weight: 700;
+      line-height: 1.3;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.14);
+      min-width: 0;
+    }
+
+    .mission-badge-tag {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: clamp(12px, 0.8vw, 14px);
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .mission-badge-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--crimson-soft);
+      border: 1.5px solid var(--crimson-border);
+      color: #991B1B;
+      border-radius: 999px;
+      padding: clamp(6px, 0.65vh, 8px) 14px;
+      font-size: clamp(13px, 0.9vw, 16px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .progress-pill.complete {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #065F46;
+    }
+
+    /* ── Top Case Navigation Bar ── */
+    .p2-case-bar {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-ui);
+      border-radius: var(--radius-lg);
+      padding: clamp(8px, 0.85vh, 12px) clamp(12px, 1.1vw, 18px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .p2-case-tabs {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(6px, 0.6vw, 10px);
+    }
+
+    .p2-case-btn {
+      position: relative;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      border-radius: 11px;
+      padding: clamp(6px, 0.75vh, 10px) clamp(8px, 0.7vw, 12px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .p2-case-btn:hover {
+      border-color: #F87171;
+      background: #FEF2F2;
+    }
+
+    .p2-case-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .p2-case-num {
+      background: #334155;
+      color: #FFFFFF;
+      font-size: clamp(12px, 0.82vw, 15px);
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .p2-case-cat {
+      font-size: clamp(12px, 0.86vw, 15px);
+      font-weight: 800;
+      color: #1E293B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p2-case-status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      flex-shrink: 0;
+    }
+
+    .p2-case-btn.is-solved {
+      background: var(--emerald-soft);
+      border-color: #34D399;
+    }
+
+    .p2-case-btn.is-solved .p2-case-status-dot {
+      background: var(--emerald);
+    }
+
+    .p2-case-btn.is-active {
+      background: linear-gradient(135deg, #DC2626 0%, #EA580C 100%);
+      border-color: #B91C1C;
+      box-shadow: 0 5px 14px rgba(220, 38, 38, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .p2-case-btn.is-active .p2-case-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .p2-case-btn.is-active .p2-case-cat {
+      color: #FFFFFF;
+    }
+
+    .p2-case-btn.is-active .p2-case-status-dot {
+      background: #FDE047;
+    }
+
+    .p2-bar-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .p2-step-counter {
+      background: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: clamp(7px, 0.75vh, 10px) 15px;
+      font-size: clamp(14px, 0.98vw, 18px);
+      font-weight: 900;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+
+    /* ── Main 2-Column Workspace ── */
+    .p2-workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 43fr 57fr;
+      gap: clamp(12px, 1.2vw, 18px);
+    }
+
+    /* Left: Emergency Report Card */
+    .p2-report-panel {
+      background: var(--surface);
+      border: 2px solid #FECACA;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 22px rgba(220, 38, 38, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .p2-alert-banner {
+      background: linear-gradient(135deg, #991B1B 0%, #DC2626 60%, #EA580C 100%);
+      color: #FFFFFF;
+      padding: clamp(12px, 1.4vh, 17px) clamp(16px, 1.4vw, 22px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .p2-alert-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .siren-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #FDE047;
+      box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.85);
+      animation: sirenPulse 1.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes sirenPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.85); }
+      50% { box-shadow: 0 0 0 9px rgba(253, 224, 71, 0); }
+    }
+
+    .p2-alert-title {
+      font-size: clamp(16px, 1.2vw, 22px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .p2-alert-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .p2-cat-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #FFFFFF;
+      font-size: clamp(12px, 0.86vw, 15px);
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .p2-type-pill {
+      background: #FDE047;
+      color: #7C2D12;
+      font-size: clamp(12px, 0.84vw, 15px);
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .p2-report-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: clamp(16px, 2.2vh, 28px) clamp(16px, 1.6vw, 26px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 1.8vh, 22px);
+      background: linear-gradient(180deg, #FFFDFD 0%, #F8FAFC 100%);
+      overflow-y: auto;
+    }
+
+    .chat-header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-avatar {
+      width: clamp(44px, 3vw, 54px);
+      height: clamp(44px, 3vw, 54px);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FEF08A 0%, #FDBA74 100%);
+      border: 2px solid #F59E0B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(22px, 1.5vw, 28px);
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.2);
+    }
+
+    .chat-sender-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .chat-sender-name {
+      font-size: clamp(15px, 1.08vw, 20px);
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    .chat-channel-sub {
+      font-size: clamp(12px, 0.86vw, 15px);
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .chat-bubble {
+      position: relative;
+      background: #FEF9C3;
+      border: 2px solid #FACC15;
+      border-radius: 4px 18px 18px 18px;
+      padding: clamp(16px, 2.2vh, 26px) clamp(18px, 1.7vw, 28px);
+      font-size: clamp(19px, 1.46vw, 28px);
+      font-weight: 700;
+      line-height: 1.55;
+      color: #0F172A;
+      word-break: keep-all;
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.14);
+    }
+
+    .chat-bubble strong {
+      color: #B91C1C;
+      font-weight: 900;
+      background: rgba(254, 202, 202, 0.65);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .chat-bubble code {
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 0.92em;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Dark Terminal Log Evidence Card */
+    .log-console-card {
+      background: #0F172A;
+      border: 1.5px solid #334155;
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      margin-top: auto;
+    }
+
+    .log-console-top {
+      background: #1E293B;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+    }
+
+    .log-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .log-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .log-dot.r { background: #EF4444; }
+    .log-dot.y { background: #F59E0B; }
+    .log-dot.g { background: #10B981; }
+
+    .log-console-title {
+      font-family: 'Consolas', monospace;
+      font-size: clamp(12px, 0.86vw, 15px);
+      font-weight: 700;
+      color: #94A3B8;
+    }
+
+    .log-console-body {
+      padding: clamp(12px, 1.5vh, 20px) clamp(14px, 1.4vw, 22px);
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: clamp(13px, 0.98vw, 18px);
+      line-height: 1.65;
+      color: #E2E8F0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-err { color: #FCA5A5; font-weight: 800; }
+    .log-warn { color: #FDE047; font-weight: 800; }
+    .log-info { color: #93C5FD; }
+    .log-ok { color: #6EE7B7; }
+    .log-dim { color: #94A3B8; }
+
+    /* Right: Diagnosis & Prescription Panel */
+    .p2-solve-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-ui);
+      border-radius: var(--radius-lg);
+      padding: clamp(14px, 1.7vh, 24px) clamp(16px, 1.6vw, 26px);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.4vh, 18px);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .p2-solve-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.35vh, 16px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .p2-section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(16px, 1.08vw, 20px);
+      font-weight: 900;
+      color: #1E293B;
+      flex-shrink: 0;
+    }
+
+    .p2-section-sub {
+      font-size: clamp(12px, 0.88vw, 15px);
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    /* Objective 4 Options */
+    .p2-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.05vh, 13px);
+    }
+
+    .p2-option-btn {
+      width: 100%;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      border-radius: 13px;
+      padding: clamp(12px, 1.4vh, 17px) clamp(14px, 1.3vw, 20px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .p2-option-btn:hover:not(.is-locked) {
+      border-color: #60A5FA;
+      background: #EFF6FF;
+      transform: translateX(3px);
+    }
+
+    .p2-opt-num {
+      width: clamp(32px, 2.1vw, 40px);
+      height: clamp(32px, 2.1vw, 40px);
+      border-radius: 10px;
+      background: #E2E8F0;
+      color: #1E293B;
+      font-size: clamp(15px, 1.08vw, 20px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .p2-opt-text {
+      flex: 1 1 auto;
+      font-size: clamp(16px, 1.18vw, 22px);
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.42;
+      word-break: keep-all;
+    }
+
+    .p2-opt-text code {
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 0.92em;
+      font-weight: 800;
+      background: #E2E8F0;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .p2-opt-badge {
+      display: none;
+      font-size: clamp(12px, 0.88vw, 15px);
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .p2-option-btn.is-selected {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .p2-option-btn.is-selected .p2-opt-num {
+      background: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .p2-option-btn.is-correct {
+      border-color: #10B981;
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    .p2-option-btn.is-correct .p2-opt-num {
+      background: #059669;
+      color: #FFFFFF;
+    }
+
+    .p2-option-btn.is-correct .p2-opt-text {
+      color: #064E3B;
+      font-weight: 800;
+    }
+
+    .p2-option-btn.is-correct .p2-opt-badge {
+      display: inline-flex;
+      background: #059669;
+      color: #FFFFFF;
+    }
+
+    .p2-option-btn.is-wrong-picked {
+      border-color: #F87171;
+      background: #FEF2F2;
+      opacity: 0.88;
+    }
+
+    .p2-option-btn.is-wrong-picked .p2-opt-num {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .p2-option-btn.is-wrong-picked .p2-opt-badge {
+      display: inline-flex;
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .p2-option-btn.is-dimmed {
+      opacity: 0.52;
+    }
+
+    /* Case 3: 4-Step Flow Reveal Board */
+    .p2-flow-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 0.85vh, 10px);
+    }
+
+    .p2-flow-step-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(4px, 0.5vh, 7px);
+    }
+
+    .p2-flow-arrow {
+      color: #64748B;
+      font-size: clamp(14px, 1vw, 18px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .p2-flow-card {
+      position: relative;
+      width: 100%;
+      min-height: clamp(64px, 8vh, 88px);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .p2-flow-card-content {
+      width: 100%;
+      min-height: inherit;
+      background: #FFFFFF;
+      border: 2px solid #10B981;
+      border-radius: 13px;
+      padding: clamp(10px, 1.2vh, 15px) clamp(14px, 1.35vw, 20px);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      transform: scale(0.97);
+      filter: blur(5px);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.1);
+    }
+
+    .p2-flow-card.revealed .p2-flow-card-content {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .p2-flow-step-badge {
+      background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+      color: #FFFFFF;
+      font-size: clamp(13px, 0.94vw, 17px);
+      font-weight: 900;
+      padding: 6px 13px;
+      border-radius: 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .p2-flow-step-text {
+      font-size: clamp(15px, 1.12vw, 20px);
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.42;
+      word-break: keep-all;
+    }
+
+    .p2-flow-step-text strong {
+      color: #047857;
+      font-weight: 900;
+      background: #D1FAE5;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .p2-flow-step-text code {
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 0.92em;
+      font-weight: 800;
+      background: #E2E8F0;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .p2-flow-mask {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #334155 0%, #1E293B 100%);
+      border: 2px dashed #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 1.4vw, 22px);
+      color: #F8FAFC;
+      z-index: 5;
+      transition: all 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p2-flow-card:not(.revealed):hover .p2-flow-mask {
+      background: linear-gradient(135deg, #475569 0%, #334155 100%);
+      border-color: #FDE047;
+    }
+
+    .p2-flow-card.is-next-step:not(.revealed) .p2-flow-mask {
+      background: linear-gradient(135deg, #DC2626 0%, #EA580C 100%);
+      border: 2.5px solid #FDE047;
+      animation: p2StepPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes p2StepPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+    }
+
+    .p2-flow-card.revealed .p2-flow-mask {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .p2-flow-mask-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(15px, 1.1vw, 20px);
+      font-weight: 800;
+    }
+
+    .p2-flow-mask-q {
+      background: #FDE047;
+      color: #1E293B;
+      width: clamp(26px, 1.8vw, 34px);
+      height: clamp(26px, 1.8vw, 34px);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .p2-flow-mask-hint {
+      font-size: clamp(12px, 0.88vw, 15px);
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    /* Diagnosis & Prescription Result Cards */
+    .p2-result-drawer {
+      display: none;
+      flex-direction: column;
+      gap: clamp(9px, 1.15vh, 14px);
+      animation: drawerSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p2-result-drawer.open {
+      display: flex;
+    }
+
+    @keyframes drawerSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .p2-cause-card {
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      border-radius: 12px;
+      padding: clamp(11px, 1.3vh, 16px) clamp(14px, 1.35vw, 20px);
+    }
+
+    .p2-cause-label {
+      font-size: clamp(13px, 0.9vw, 16px);
+      font-weight: 900;
+      color: #B45309;
+      margin-bottom: 4px;
+    }
+
+    .p2-cause-text {
+      font-size: clamp(15px, 1.1vw, 20px);
+      font-weight: 700;
+      color: #1E293B;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .p2-cause-text strong {
+      color: #92400E;
+      font-weight: 900;
+      background: #FEF3C7;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .p2-cause-text code {
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 0.92em;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .p2-rx-card {
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+      border: 2px solid #10B981;
+      border-radius: 12px;
+      padding: clamp(12px, 1.4vh, 17px) clamp(14px, 1.35vw, 20px);
+    }
+
+    .p2-rx-label {
+      font-size: clamp(13px, 0.9vw, 16px);
+      font-weight: 900;
+      color: #047857;
+      margin-bottom: 5px;
+    }
+
+    .p2-rx-text {
+      font-size: clamp(15px, 1.12vw, 20px);
+      font-weight: 700;
+      color: #064E3B;
+      line-height: 1.52;
+      word-break: keep-all;
+    }
+
+    .p2-rx-text strong {
+      color: #065F46;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .p2-rx-text code {
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 0.92em;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #065F46;
+      border: 1px solid #6EE7B7;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Case 4 Bridge Banner */
+    .p2-bridge-banner {
+      display: none;
+      background: linear-gradient(135deg, #1D4ED8 0%, #4F46E5 55%, #7C3AED 100%);
+      color: #FFFFFF;
+      border-radius: 13px;
+      padding: clamp(13px, 1.5vh, 19px) clamp(16px, 1.5vw, 24px);
+      font-size: clamp(17px, 1.26vw, 24px);
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: -0.02em;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.34);
+      animation: drawerSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p2-bridge-banner.show {
+      display: block;
+    }
+
+    /* Bottom Controls */
+    .p2-controls {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    .p2-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 2.1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary-reveal {
+      width: 100%;
+      height: clamp(44px, 5.2vh, 54px);
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #DC2626 0%, #EA580C 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: clamp(15px, 1.08vw, 19px);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.32);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary-reveal:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.42);
+    }
+
+    .btn-primary-reveal.is-revealed-btn {
+      background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+    }
+
+    .btn-ctrl {
+      height: clamp(44px, 5.2vh, 54px);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 11px;
+      background: #FFFFFF;
+      color: #334155;
+      font-family: inherit;
+      font-size: clamp(13px, 0.92vw, 16px);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ctrl:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+      color: #0F172A;
+    }
+
+    .btn-ctrl.btn-reveal-all {
+      border-color: #A5B4FC;
+      background: #EEF2FF;
+      color: #3730A3;
+    }
+
+    .btn-ctrl.btn-reveal-all:hover {
+      background: #E0E7FF;
+      border-color: #6366F1;
+    }
+
+    .btn-ctrl.btn-reset {
+      height: clamp(36px, 4.2vh, 44px);
+      padding: 0 14px;
+      border-color: #FECACA;
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    .btn-ctrl.btn-reset:hover {
+      background: #FEE2E2;
+      border-color: #F87171;
+    }
+
+    .kbd-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: clamp(11px, 0.8vw, 14px);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kbd-key {
+      display: inline-block;
+      background: #E2E8F0;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.92em;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    @media (max-width: 1180px) {
+      .header-title { font-size: 17px; }
+      .mission-badge-text { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ── Top Header ── -->
+    <header class="app-header">
+      <div class="header-title-group">
+        <div class="header-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L21 19H3L12 3Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="12" y1="9" x2="12" y2="13.5" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="12" cy="16.5" r="1.2" fill="#FDE047"/>
+          </svg>
+        </div>
+        <h1 class="header-title">긴급 장애 출동 TOP 6: 실전 트러블슈팅 퀴즈</h1>
+      </div>
+
+      <div class="mission-badge" title="실전 미션: 최종 프로젝트에서 자주 발생하는 핵심 장애 6가지를 진단하고 처방하라!">
+        <span class="mission-badge-tag">출동 미션</span>
+        <span class="mission-badge-text">최종 프로젝트에서 자주 터지는 실전 장애 6가지를 진단하고 처방하라!</span>
+      </div>
+
+      <div class="header-status">
+        <div class="progress-pill" id="header-progress-pill">
+          <span id="header-progress-text">0 / 6 해결</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Top Case Navigation Bar ── -->
+    <div class="p2-case-bar">
+      <nav class="p2-case-tabs" id="p2-case-tabs" aria-label="장애 케이스 선택"></nav>
+      <div class="p2-bar-meta">
+        <div class="p2-step-counter" id="p2-case-counter">Case 1 / 6</div>
+        <button type="button" class="btn-ctrl btn-reset" id="p2-btn-reset-all">전체 초기화</button>
+      </div>
+    </div>
+
+    <!-- ── Main 2-Column Troubleshooting Workspace ── -->
+    <main class="p2-workspace">
+      <!-- Left: Emergency Report Card -->
+      <section class="p2-report-panel" aria-label="긴급 장애 제보">
+        <div class="p2-alert-banner">
+          <div class="p2-alert-left">
+            <span class="siren-dot" aria-hidden="true"></span>
+            <span class="p2-alert-title">🚨 긴급 장애 제보</span>
+          </div>
+          <div class="p2-alert-badges">
+            <span class="p2-cat-pill" id="p2-cat-pill">Vue &amp; Security</span>
+            <span class="p2-type-pill" id="p2-type-pill">객관식</span>
+          </div>
+        </div>
+
+        <div class="p2-report-body">
+          <div class="chat-header-row">
+            <div class="chat-avatar" id="p2-sender-avatar" aria-hidden="true">🧑‍💻</div>
+            <div class="chat-sender-meta">
+              <div class="chat-sender-name" id="p2-sender-name">팀원 김프론트 · @팀장님 긴급 멘션</div>
+              <div class="chat-channel-sub" id="p2-sender-channel">#project-frontend-alert · 방금 전</div>
+            </div>
+          </div>
+
+          <div class="chat-bubble" id="p2-report-msg"></div>
+
+          <div class="log-console-card">
+            <div class="log-console-top">
+              <div class="log-dots" aria-hidden="true">
+                <span class="log-dot r"></span>
+                <span class="log-dot y"></span>
+                <span class="log-dot g"></span>
+              </div>
+              <span class="log-console-title" id="p2-log-title">chrome-devtools · console.log</span>
+            </div>
+            <div class="log-console-body" id="p2-log-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Diagnosis & Prescription Panel -->
+      <section class="p2-solve-panel" aria-label="진단 및 실전 처방전">
+        <div class="p2-solve-scroll" id="p2-solve-scroll">
+          <div class="p2-section-heading">
+            <span id="p2-solve-title">원인 진단 — 가장 적절한 선택지는?</span>
+            <span class="p2-section-sub" id="p2-solve-sub">보기 클릭 또는 숫자키 1~4</span>
+          </div>
+
+          <!-- Objective Options (Case 1, 2, 4) -->
+          <div class="p2-options-list" id="p2-options-list"></div>
+
+          <!-- 4-Step Sequential Flow (Case 3) -->
+          <div class="p2-flow-list" id="p2-flow-list" style="display:none;"></div>
+
+          <!-- Result Drawer (Cause + Prescription + Case 4 Bridge) -->
+          <div class="p2-result-drawer" id="p2-result-drawer">
+            <div class="p2-cause-card" id="p2-cause-card">
+              <div class="p2-cause-label">🔍 원인 분석</div>
+              <div class="p2-cause-text" id="p2-cause-text"></div>
+            </div>
+
+            <div class="p2-rx-card">
+              <div class="p2-rx-label">💊 실전 처방전</div>
+              <div class="p2-rx-text" id="p2-rx-text"></div>
+            </div>
+
+            <div class="p2-bridge-banner" id="p2-bridge-banner">
+              👉 지금 바로 최종 프로젝트 문서를 함께 살펴봅시다!
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="p2-controls">
+          <div class="p2-btn-row">
+            <button type="button" class="btn-ctrl" id="p2-btn-prev" title="이전 케이스 (←)">← 이전</button>
+            <button type="button" class="btn-primary-reveal" id="p2-btn-action">
+              <span id="p2-btn-action-text">정답 &amp; 처방전 공개 (Space)</span>
+            </button>
+            <button type="button" class="btn-ctrl btn-reveal-all" id="p2-btn-extra">선택 초기화</button>
+            <button type="button" class="btn-ctrl" id="p2-btn-next" title="다음 케이스 (→)">다음 →</button>
+          </div>
+
+          <div class="kbd-legend">
+            <span><kbd class="kbd-key">←</kbd><kbd class="kbd-key">→</kbd>케이스 이동</span>
+            <span><kbd class="kbd-key">1</kbd>~<kbd class="kbd-key">4</kbd>보기 선택 / 단계 공개</span>
+            <span><kbd class="kbd-key">Space</kbd>정답 · 단계 · 처방전 공개</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CASES = [
+        {
+          id: 1,
+          type: 'mcq',
+          typeLabel: '객관식',
+          category: 'Vue & Security',
+          senderAvatar: '🧑‍💻',
+          senderName: '팀원 김프론트 · @팀장님 긴급 멘션',
+          senderChannel: '#project-frontend-alert · 방금 전',
+          reportHtml: '"팀장님! 로그인 성공했는데 브라우저에서 <strong>F5(새로고침)</strong> 누르니까 로그인이 풀려버려요! 😱"',
+          logTitle: 'chrome-devtools · console.log',
+          logHtml:
+            '<span class="log-ok">[Auth] POST /api/auth/login → 200 OK (JWT 발급 완료)</span>\n' +
+            '<span class="log-info">[Pinia] authStore.accessToken = "eyJhbGciOiJIUzI1..."</span>\n' +
+            '<span class="log-warn">── User pressed F5 (Browser Reload) ──</span>\n' +
+            '<span class="log-err">[Router] authStore.accessToken === null</span>\n' +
+            '<span class="log-err">[Guard] 미인증 사용자 → /login 강제 리다이렉트</span>',
+          options: [
+            '백엔드 MySQL에서 회원 정보가 삭제되었다.',
+            'Pinia(메모리) 상태가 초기화되었기 때문이다.',
+            'Vue Router의 경로 설정이 잘못되었다.',
+            'Axios의 타임아웃 시간이 너무 짧다.'
+          ],
+          correctIndex: 1,
+          causeHtml: 'SPA에서 Pinia 같은 메모리 상태 저장소는 브라우저 새로고침(F5) 시 자바스크립트 런타임과 함께 초기화됩니다.',
+          prescriptionHtml: '<code>pinia-plugin-persistedstate</code>로 상태를 유지하거나, 앱 진입 시 <strong>Refresh Token을 이용한 Silent Refresh</strong>로 Access Token을 재발급하도록 구현합니다.'
+        },
+        {
+          id: 2,
+          type: 'mcq',
+          typeLabel: '객관식',
+          category: 'DB & Performance',
+          senderAvatar: '🐢',
+          senderName: '팀원 박백엔드 · @팀장님 긴급 멘션',
+          senderChannel: '#project-db-monitoring · 1분 전',
+          reportHtml: '"관광지 5만 건 중 지역/키워드 검색을 눌렀더니 <strong>응답이 5초</strong>나 걸립니다. 자바 코드부터 뜯어고쳐야 할까요? 🐢"',
+          logTitle: 'mysql-slow-query.log',
+          logHtml:
+            '<span class="log-info">GET /api/attractions?sido=제주&amp;keyword=바다</span>\n' +
+            '<span class="log-dim">SELECT * FROM attractions WHERE sido_code = 39 AND title LIKE \'%바다%\' ORDER BY created_at DESC;</span>\n' +
+            '<span class="log-warn">Rows Examined: 52,418 / Rows Sent: 20</span>\n' +
+            '<span class="log-err">⚠️ Query Execution Time: 5,142 ms (Threshold: 500 ms 초과)</span>',
+          options: [
+            '<code>for</code>문을 <code>Stream API</code>로 바꾼다.',
+            'MySQL <code>EXPLAIN</code>(실행 계획)으로 Full Table Scan 여부와 Index를 먼저 확인한다.',
+            'Vue 컴포넌트를 더 잘게 쪼갠다.',
+            'Spring Boot 서버의 RAM을 증설한다.'
+          ],
+          correctIndex: 1,
+          causeHtml: '대용량 조회 지연의 80% 이상은 인덱스 미적용으로 인한 Full Table Scan 때문입니다.',
+          prescriptionHtml: '자바 코드를 건드리기 전에 <strong><code>EXPLAIN</code>으로 실행 계획을 확인</strong>하고, <code>WHERE</code> / <code>ORDER BY</code> 조건에 맞는 <strong>복합 인덱스(컬럼 순서 포함)</strong>를 설계합니다.'
+        },
+        {
+          id: 3,
+          type: 'flow',
+          typeLabel: '4단계 흐름 공개',
+          category: 'Spring & Exception',
+          senderAvatar: '💥',
+          senderName: '팀원 이서버 · @팀장님 긴급 멘션',
+          senderChannel: '#project-incident-500 · 방금 전',
+          reportHtml: '"MyBatis에서 <code>SQLException</code>이 터졌는데, 사용자 화면에 <strong>500 에러랑 SQL 쿼리가 그대로 노출</strong>됐어요! 화면까지 어떻게 우아하게 전달하죠? 💥"',
+          logTitle: 'http-response-leak.log',
+          logHtml:
+            '<span class="log-err">HTTP/1.1 500 Internal Server Error</span>\n' +
+            '<span class="log-err">java.sql.SQLSyntaxErrorException: Unknown column \'trip_dt\'</span>\n' +
+            '<span class="log-warn">### SQL: SELECT * FROM trip_course WHERE user_id = ?</span>\n' +
+            '<span class="log-dim">⚠️ 내부 테이블명·컬럼명·스택 트레이스가 브라우저에 노출됨!</span>',
+          steps: [
+            {
+              stage: '1단계 · DAO/MyBatis',
+              html: 'Checked <code>SQLException</code> 발생 → Spring이 Unchecked <strong><code>DataAccessException</code></strong>으로 자동 변환'
+            },
+            {
+              stage: '2단계 · Controller/전역',
+              html: '<strong><code>@RestControllerAdvice</code></strong> (<code>@ExceptionHandler</code>)에서 예외를 일괄 포착'
+            },
+            {
+              stage: '3단계 · HTTP 응답',
+              html: '민감한 SQL 정보는 숨기고 <strong>표준 에러 JSON + 적절한 HTTP 상태 코드(4xx/5xx)</strong> 반환'
+            },
+            {
+              stage: '4단계 · Vue/Front',
+              html: '<strong>Axios Response Interceptor</strong>에서 공통 에러를 가로채 사용자에게 친절한 알림(Toast/Modal) 표시'
+            }
+          ],
+          causeHtml: '',
+          prescriptionHtml: '모든 메서드에 <code>try-catch</code>를 도배하지 말고, 전역 예외 처리기(<code>@RestControllerAdvice</code>)와 <strong>Axios Interceptor</strong>를 쌍으로 묶어 에러 규격을 통일할 것!'
+        },
+        {
+          id: 4,
+          type: 'mcq',
+          typeLabel: '객관식',
+          category: 'CORS & 통신',
+          senderAvatar: '🚫',
+          senderName: '팀원 정연동 · @팀장님 긴급 멘션',
+          senderChannel: '#project-api-connect · 방금 전',
+          reportHtml: '"Swagger에서는 200 OK로 잘 되는데, Vue에서 Axios로 호출하면 콘솔에 빨간 글씨로 <strong><code>CORS policy</code> 에러</strong>가 뜨면서 막혀요! 🚫"',
+          logTitle: 'chrome-console · cors-error.log',
+          logHtml:
+            '<span class="log-ok">[Swagger UI] GET http://localhost:8080/api/trips → 200 OK</span>\n' +
+            '<span class="log-info">[Vue :5173]  axios.get(\'http://localhost:8080/api/trips\')</span>\n' +
+            '<span class="log-err">❌ Access to XMLHttpRequest at \'http://localhost:8080/api/trips\'</span>\n' +
+            '<span class="log-err">   from origin \'http://localhost:5173\' has been blocked by CORS policy:</span>\n' +
+            '<span class="log-warn">   No \'Access-Control-Allow-Origin\' header is present.</span>',
+          options: [
+            '백엔드 Spring Boot 서버가 꺼져 있다.',
+            '브라우저의 동일 출처 정책(SOP)에 의해 다른 출처(Origin) 요청이 차단되었다.',
+            'Axios의 요청 바디(JSON) 문법이 틀렸다.',
+            'MySQL 계정의 원격 접속 권한이 없다.'
+          ],
+          correctIndex: 1,
+          causeHtml: '프론트(<code>localhost:5173</code>)와 백엔드(<code>localhost:8080</code>)의 포트가 달라 브라우저가 보안상 응답을 차단했습니다. (Swagger는 백엔드와 같은 출처라 통과)',
+          prescriptionHtml: '백엔드 Spring Security의 <strong><code>CorsConfigurationSource</code></strong> 설정으로 허용할 프론트 Origin과 HTTP 메서드·헤더를 명시적으로 등록합니다.'
+        },
+        {
+          id: 5,
+          type: 'mcq',
+          typeLabel: '객관식',
+          category: 'Spring TX & AOP',
+          senderAvatar: '🤯',
+          senderName: '팀원 강트랜잭션 · @팀장님 긴급 멘션',
+          senderChannel: '#project-db-incident · 방금 전',
+          reportHtml: '"여행 코스 저장하다가 중간에 에러가 났는데, DB를 보니까 앞부분만 들어가 있어요! Service에 <strong><code>@Transactional</code> 붙였는데 왜 롤백이 안 되죠?</strong> 🤯"',
+          logTitle: 'spring-tx-aop-trace.log',
+          logHtml:
+            '<span class="log-ok">[TripService] saveCourse() → INSERT trip_course (id=101) OK</span>\n' +
+            '<span class="log-err">[TripService] this.saveDetails() → throws IOException (Checked)</span>\n' +
+            '<span class="log-warn">⚠️ AOP Proxy bypassed (Self-Invocation) / Default Rollback: RuntimeException only</span>\n' +
+            '<span class="log-info">[MySQL] SELECT * FROM trip_course WHERE id = 101</span>\n' +
+            '<span class="log-err">→ 1 row COMMITTED! (롤백 실패 — 반쪽짜리 유령 데이터 잔존)</span>',
+          options: [
+            'MySQL은 원래 트랜잭션 롤백을 지원하지 않는다.',
+            'Checked Exception이 발생했거나, 같은 클래스 내부 메서드 호출(Self-Invocation)로 AOP 프록시가 동작하지 않았다.',
+            '<code>@RestController</code>에도 <code>@Transactional</code>을 같이 붙여야 한다.',
+            'MyBatis에서는 <code>@Transactional</code>을 사용할 수 없다.'
+          ],
+          correctIndex: 1,
+          causeHtml: 'Spring <code>@Transactional</code>은 기본값이 <strong>Unchecked Exception(<code>RuntimeException</code>)</strong>일 때만 롤백하며, AOP 프록시 방식이라 같은 클래스 내부 호출(<code>this.method()</code>)에는 트랜잭션이 걸리지 않습니다.',
+          prescriptionHtml: 'Checked Exception도 롤백하려면 <strong><code>@Transactional(rollbackFor = Exception.class)</code></strong>를 지정하고, 내부 호출이 필요할 땐 <strong>별도 Service 클래스로 분리</strong>합니다.'
+        },
+        {
+          id: 6,
+          type: 'mcq',
+          typeLabel: '프로젝트 브릿지',
+          category: '기획 & 협업',
+          senderAvatar: '😭',
+          senderName: '팀원 최풀스택 · @팀장님 긴급 멘션',
+          senderChannel: '#project-integration-help · 새벽 2:14',
+          reportHtml: '"프론트랑 백엔드가 각자 열심히 개발해서 합쳤는데, URL도 다르고 JSON 키값(<code>userId</code> vs <code>id</code>)도 달라서 <strong>밤새 수정 중</strong>입니다... 출발 전 뭘 안 했을까요? 😭"',
+          logTitle: 'api-integration-diff.log',
+          logHtml:
+            '<span class="log-info">[Front-End 요청] POST /api/trip/save</span>\n' +
+            '<span class="log-warn">  Body: { "userId": 42, "courseName": "제주 2박3일" }</span>\n' +
+            '<span class="log-info">[Back-End 구현]  POST /api/v1/trips</span>\n' +
+            '<span class="log-ok">  DTO : { "id": 42, "title": "제주 2박3일" }</span>\n' +
+            '<span class="log-err">→ 404 Not Found / 400 Bad Request (통합 전면 마비)</span>',
+          options: [
+            'Git 커밋 메시지를 영어로 안 썼다.',
+            '다크 모드를 먼저 구현하지 않았다.',
+            'SDD 요구사항 명세와 Swagger(OpenAPI) 기반 API 계약(Contract-First)을 확정하지 않았다.',
+            'CSS 프레임워크를 통일하지 않았다.'
+          ],
+          correctIndex: 2,
+          causeHtml: '명확한 API 명세와 데이터 계약 없이 병렬 개발을 시작해 통합 단계에서 충돌이 발생했습니다.',
+          prescriptionHtml: '코드 치기 전에 <strong>SDD 요구사항 명세</strong>와 <strong>Swagger API 스펙</strong>을 먼저 확정하자!',
+          bridgeBanner: true
+        }
+      ];
+
+      let currentCase = 1;
+      const selectedOption = {};
+      const revealedCases = new Set();
+      const case3Steps = new Set();
+
+      const headerProgressPill = document.getElementById('header-progress-pill');
+      const headerProgressText = document.getElementById('header-progress-text');
+      const caseTabs = document.getElementById('p2-case-tabs');
+      const caseCounter = document.getElementById('p2-case-counter');
+      const btnResetAll = document.getElementById('p2-btn-reset-all');
+      const catPill = document.getElementById('p2-cat-pill');
+      const typePill = document.getElementById('p2-type-pill');
+      const senderAvatar = document.getElementById('p2-sender-avatar');
+      const senderName = document.getElementById('p2-sender-name');
+      const senderChannel = document.getElementById('p2-sender-channel');
+      const reportMsg = document.getElementById('p2-report-msg');
+      const logTitle = document.getElementById('p2-log-title');
+      const logBody = document.getElementById('p2-log-body');
+      const solveTitle = document.getElementById('p2-solve-title');
+      const solveSub = document.getElementById('p2-solve-sub');
+      const optionsList = document.getElementById('p2-options-list');
+      const flowList = document.getElementById('p2-flow-list');
+      const resultDrawer = document.getElementById('p2-result-drawer');
+      const causeCard = document.getElementById('p2-cause-card');
+      const causeText = document.getElementById('p2-cause-text');
+      const rxText = document.getElementById('p2-rx-text');
+      const bridgeBanner = document.getElementById('p2-bridge-banner');
+      const btnPrev = document.getElementById('p2-btn-prev');
+      const btnNext = document.getElementById('p2-btn-next');
+      const btnAction = document.getElementById('p2-btn-action');
+      const btnActionText = document.getElementById('p2-btn-action-text');
+      const btnExtra = document.getElementById('p2-btn-extra');
+
+      function isCaseSolved(c) {
+        if (c.type === 'flow') return case3Steps.size === c.steps.length;
+        return revealedCases.has(c.id);
+      }
+
+      function buildCaseTabs() {
+        caseTabs.innerHTML = '';
+        CASES.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p2-case-btn';
+          btn.dataset.caseId = String(c.id);
+          btn.innerHTML =
+            '<span class="p2-case-btn-left">' +
+              '<span class="p2-case-num">Case ' + c.id + '</span>' +
+              '<span class="p2-case-cat">' + c.category + '</span>' +
+            '</span>' +
+            '<span class="p2-case-status-dot"></span>';
+          btn.addEventListener('click', () => {
+            selectCase(c.id);
+            btn.blur();
+          });
+          caseTabs.appendChild(btn);
+        });
+      }
+
+      function render() {
+        const c = CASES[currentCase - 1];
+        const solved = isCaseSolved(c);
+
+        // 1. Top Case Bar & Header Progress
+        caseTabs.querySelectorAll('.p2-case-btn').forEach((btn) => {
+          const id = Number(btn.dataset.caseId);
+          btn.classList.toggle('is-active', id === currentCase);
+          btn.classList.toggle('is-solved', isCaseSolved(CASES[id - 1]));
+        });
+
+        caseCounter.textContent = 'Case ' + c.id + ' / ' + CASES.length;
+
+        const solvedCount = CASES.filter(isCaseSolved).length;
+        headerProgressText.textContent = solvedCount + ' / ' + CASES.length + ' 해결';
+        headerProgressPill.classList.toggle('complete', solvedCount === CASES.length);
+
+        // 2. Left Incident Report Card
+        catPill.textContent = c.category;
+        typePill.textContent = c.typeLabel;
+        senderAvatar.textContent = c.senderAvatar;
+        senderName.textContent = c.senderName;
+        senderChannel.textContent = c.senderChannel;
+        reportMsg.innerHTML = c.reportHtml;
+        logTitle.textContent = c.logTitle;
+        logBody.innerHTML = c.logHtml;
+
+        // 3. Right Diagnosis / Flow Area
+        if (c.type === 'mcq') {
+          solveTitle.textContent = '원인 진단 — 가장 적절한 선택지는?';
+          solveSub.textContent = solved ? '정답 및 실전 처방전이 공개되었습니다' : '보기 클릭 또는 숫자키 1~4';
+          optionsList.style.display = 'flex';
+          flowList.style.display = 'none';
+
+          const picked = selectedOption[c.id];
+          optionsList.innerHTML = '';
+
+          c.options.forEach((optHtml, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'p2-option-btn';
+
+            let badgeLabel = '';
+            if (solved) {
+              btn.classList.add('is-locked');
+              if (idx === c.correctIndex) {
+                btn.classList.add('is-correct');
+                badgeLabel = '✓ 정답';
+              } else if (picked === idx) {
+                btn.classList.add('is-wrong-picked');
+                badgeLabel = '선택함';
+              } else {
+                btn.classList.add('is-dimmed');
+              }
+            } else if (picked === idx) {
+              btn.classList.add('is-selected');
+            }
+
+            btn.innerHTML =
+              '<span class="p2-opt-num">' + (idx + 1) + '</span>' +
+              '<span class="p2-opt-text">' + optHtml + '</span>' +
+              '<span class="p2-opt-badge">' + badgeLabel + '</span>';
+
+            btn.addEventListener('click', () => {
+              if (!revealedCases.has(c.id)) {
+                selectedOption[c.id] = idx;
+                render();
+              }
+              btn.blur();
+            });
+
+            optionsList.appendChild(btn);
+          });
+
+          causeCard.style.display = 'block';
+          causeText.innerHTML = c.causeHtml;
+          rxText.innerHTML = c.prescriptionHtml;
+          resultDrawer.classList.toggle('open', solved);
+          bridgeBanner.classList.toggle('show', Boolean(solved && c.bridgeBanner));
+
+          btnAction.classList.toggle('is-revealed-btn', solved);
+          btnActionText.textContent = solved ? '✓ 공개 완료 (다시 가리기)' : '정답 & 처방전 공개 (Space)';
+          btnExtra.textContent = '선택 초기화';
+        } else {
+          const revealedCount = case3Steps.size;
+          const totalSteps = c.steps.length;
+          const allOpen = revealedCount === totalSteps;
+
+          solveTitle.textContent = '예외 전파 4단계 흐름 — 클릭하여 순차 공개';
+          solveSub.textContent = revealedCount + ' / ' + totalSteps + ' 단계 공개됨';
+          optionsList.style.display = 'none';
+          flowList.style.display = 'flex';
+
+          let nextUnrevealed = -1;
+          for (let i = 0; i < totalSteps; i++) {
+            if (!case3Steps.has(i)) {
+              nextUnrevealed = i;
+              break;
+            }
+          }
+
+          flowList.innerHTML = '';
+          c.steps.forEach((step, idx) => {
+            const wrap = document.createElement('div');
+            wrap.className = 'p2-flow-step-wrap';
+
+            if (idx > 0) {
+              const arrow = document.createElement('div');
+              arrow.className = 'p2-flow-arrow';
+              arrow.textContent = '▼';
+              wrap.appendChild(arrow);
+            }
+
+            const card = document.createElement('div');
+            card.className = 'p2-flow-card';
+            if (case3Steps.has(idx)) card.classList.add('revealed');
+            if (idx === nextUnrevealed) card.classList.add('is-next-step');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+
+            card.innerHTML =
+              '<div class="p2-flow-card-content">' +
+                '<span class="p2-flow-step-badge">' + step.stage + '</span>' +
+                '<span class="p2-flow-step-text">' + step.html + '</span>' +
+              '</div>' +
+              '<div class="p2-flow-mask">' +
+                '<span class="p2-flow-mask-left">' +
+                  '<span class="p2-flow-mask-q">?</span>' +
+                  '<span>' + step.stage + '</span>' +
+                '</span>' +
+                '<span class="p2-flow-mask-hint">' + (idx === nextUnrevealed ? '클릭 또는 Space로 공개' : '클릭하여 공개') + '</span>' +
+              '</div>';
+
+            card.addEventListener('click', () => {
+              case3Steps.add(idx);
+              render();
+              card.blur();
+            });
+
+            wrap.appendChild(card);
+            flowList.appendChild(wrap);
+          });
+
+          causeCard.style.display = 'none';
+          rxText.innerHTML = c.prescriptionHtml;
+          bridgeBanner.classList.remove('show');
+          resultDrawer.classList.toggle('open', allOpen);
+
+          btnAction.classList.toggle('is-revealed-btn', allOpen);
+          if (allOpen) {
+            btnActionText.textContent = '✓ 전체 4단계 & 처방전 공개됨 (다시 가리기)';
+          } else {
+            btnActionText.textContent = (nextUnrevealed + 1) + '단계 공개 (Space)';
+          }
+          btnExtra.textContent = '전체 공개';
+        }
+      }
+
+      function selectCase(caseId) {
+        if (caseId < 1) caseId = CASES.length;
+        if (caseId > CASES.length) caseId = 1;
+        currentCase = caseId;
+        render();
+        document.getElementById('p2-solve-scroll').scrollTop = 0;
+      }
+
+      function triggerPrimaryAction(allowToggleHide) {
+        const c = CASES[currentCase - 1];
+        if (c.type === 'mcq') {
+          if (revealedCases.has(c.id)) {
+            if (allowToggleHide) {
+              revealedCases.delete(c.id);
+              render();
+            }
+          } else {
+            revealedCases.add(c.id);
+            render();
+          }
+        } else {
+          const total = c.steps.length;
+          if (case3Steps.size < total) {
+            for (let i = 0; i < total; i++) {
+              if (!case3Steps.has(i)) {
+                case3Steps.add(i);
+                break;
+              }
+            }
+            render();
+          } else if (allowToggleHide) {
+            case3Steps.clear();
+            render();
+          }
+        }
+      }
+
+      function handleExtraButton() {
+        const c = CASES[currentCase - 1];
+        if (c.type === 'flow') {
+          c.steps.forEach((_, idx) => case3Steps.add(idx));
+          render();
+        } else {
+          delete selectedOption[c.id];
+          revealedCases.delete(c.id);
+          render();
+        }
+      }
+
+      function resetAll() {
+        revealedCases.clear();
+        case3Steps.clear();
+        Object.keys(selectedOption).forEach((k) => delete selectedOption[k]);
+        currentCase = 1;
+        render();
+      }
+
+      btnPrev.addEventListener('click', () => { selectCase(currentCase - 1); btnPrev.blur(); });
+      btnNext.addEventListener('click', () => { selectCase(currentCase + 1); btnNext.blur(); });
+      btnAction.addEventListener('click', () => { triggerPrimaryAction(true); btnAction.blur(); });
+      btnExtra.addEventListener('click', () => { handleExtraButton(); btnExtra.blur(); });
+      btnResetAll.addEventListener('click', () => { resetAll(); btnResetAll.blur(); });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectCase(currentCase + 1);
+          return;
+        }
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectCase(currentCase - 1);
+          return;
+        }
+        if (e.key >= '1' && e.key <= '4') {
+          e.preventDefault();
+          const idx = Number(e.key) - 1;
+          const c = CASES[currentCase - 1];
+          if (c.type === 'mcq' && !revealedCases.has(c.id)) {
+            selectedOption[c.id] = idx;
+            render();
+          } else if (c.type === 'flow' && idx < c.steps.length) {
+            case3Steps.add(idx);
+            render();
+          }
+          return;
+        }
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          triggerPrimaryAction(false);
+        }
+      });
+
+      buildCaseTabs();
+      render();
+    })();
+  </script>
+</body>
+</html>

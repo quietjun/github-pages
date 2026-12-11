@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1학기 아키텍처 릴레이: 요청 하나가 여행을 떠난다</title>
+  <style>
+    :root {
+      /* Page & UI Surface */
+      --bg-app: #F1F5F9;
+      --surface: #FFFFFF;
+      --border-ui: #CBD5E1;
+      --text-main: #0F172A;
+      --text-sub: #334155;
+      --text-muted: #64748B;
+
+      /* Reference Architecture Palette */
+      --col-client: #DFD8EC;
+      --col-security: #C9E1F2;
+      --col-backend-border: #97B2DC;
+      --col-data: #FCF0CD;
+      --bar-bottom: #FCCBCE;
+
+      --navy-mvc: #284B8C;
+      --mvc-initial: #FDE047;
+      --card-peach: #F5C7A5;
+      --card-controller-body: #DFD8EC;
+      --card-model-body: #C5DDF0;
+      --card-service: #DF909B;
+      --card-dao: #C9A9BA;
+      --bar-spring-core: #DFD8EC;
+      --arrow-blue: #4A84C6;
+      --spring-green: #6DB33F;
+
+      /* Interactive Accent */
+      --accent: #2563EB;
+      --accent-indigo: #4F46E5;
+      --accent-soft: #EFF6FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #6EE7B7;
+      --amber-soft: #FEF3C7;
+      --amber-border: #F59E0B;
+      --amber-text: #92400E;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ── App Shell (16:9 Projector Fullscreen) ── */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      padding: clamp(8px, 1vh, 14px) clamp(12px, 1.2vw, 20px);
+      gap: clamp(8px, 1vh, 14px);
+    }
+
+    /* ── Top Header ── */
+    .app-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-ui);
+      border-radius: var(--radius-lg);
+      padding: clamp(8px, 1vh, 13px) clamp(14px, 1.4vw, 22px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .header-emblem {
+      width: clamp(34px, 2.3vw, 42px);
+      height: clamp(34px, 2.3vw, 42px);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    .header-title {
+      font-size: clamp(18px, 1.38vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .mission-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FEF9C3 0%, #FEF3C7 100%);
+      border: 1.5px solid #F59E0B;
+      color: #78350F;
+      border-radius: 999px;
+      padding: clamp(6px, 0.7vh, 9px) clamp(12px, 1.1vw, 18px);
+      font-size: clamp(13px, 0.92vw, 17px);
+      font-weight: 700;
+      line-height: 1.3;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.14);
+      min-width: 0;
+    }
+
+    .mission-badge-tag {
+      background: #D97706;
+      color: #FFFFFF;
+      font-size: clamp(12px, 0.8vw, 14px);
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .mission-badge-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #EFF6FF;
+      border: 1.5px solid #BFDBFE;
+      color: #1E40AF;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: clamp(13px, 0.88vw, 16px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .progress-pill.complete {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #065F46;
+    }
+
+    /* ── Main 72% / 28% Split Workspace ── */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 72fr 28fr;
+      gap: clamp(10px, 1vw, 16px);
+    }
+
+    /* ── Left Panel: Architecture Diagram ── */
+    .arch-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-ui);
+      border-radius: var(--radius-lg);
+      padding: clamp(10px, 1.1vh, 16px);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1vh, 12px);
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+    }
+
+    .arch-columns-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      display: grid;
+      grid-template-columns: 9.5fr 4.5fr 15.5fr 14fr 40.5fr 16fr;
+      gap: clamp(5px, 0.55vw, 9px);
+    }
+
+    /* Overlay SVG for exact cross-column arrows */
+    #connector-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: visible;
+    }
+
+    .arch-col {
+      border-radius: var(--radius-md);
+      padding: clamp(8px, 0.9vh, 13px) clamp(8px, 0.7vw, 12px);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+    }
+
+    .col-title {
+      font-family: 'Consolas', 'D2Coding', 'Pretendard', monospace;
+      font-size: clamp(14px, 1.05vw, 20px);
+      font-weight: 800;
+      color: #1E293B;
+      letter-spacing: -0.02em;
+      margin-bottom: clamp(6px, 0.8vh, 10px);
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    /* Column 1: Client */
+    .col-client-only {
+      background: #E8EFF8;
+      border: 1px solid #CBD5E1;
+      align-items: center;
+    }
+
+    .col-client-only .col-title {
+      text-align: center;
+    }
+
+    .client-device-body {
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .client-device-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 12px;
+      padding: clamp(10px, 1.4vh, 18px) clamp(8px, 0.7vw, 14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .browser-svg {
+      width: clamp(44px, 3.4vw, 62px);
+      height: auto;
+      flex-shrink: 0;
+    }
+
+    .client-device-label {
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(13px, 0.92vw, 17px);
+      font-weight: 800;
+      color: #1E293B;
+      text-align: center;
+    }
+
+    .client-device-sub {
+      font-size: clamp(11px, 0.76vw, 13px);
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    /* HTTP Connector Lane between Client and Front-End */
+    .http-bridge-lane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      margin: 0 -4px;
+    }
+
+    .http-arrow-svg {
+      width: 100%;
+      max-width: 52px;
+      height: auto;
+    }
+
+    .http-label {
+      font-family: 'Consolas', monospace;
+      font-size: clamp(12px, 0.86vw, 16px);
+      font-weight: 800;
+      color: #1E293B;
+    }
+
+    /* Column 2: Front-End */
+    .col-frontend {
+      background: var(--col-client);
+    }
+
+    .col-frontend .col-title {
+      text-align: center;
+    }
+
+    .vue-frame {
+      flex: 1 1 auto;
+      border: 1.5px dashed #8AA4D6;
+      border-radius: var(--radius-sm);
+      padding: clamp(6px, 0.7vh, 10px) clamp(6px, 0.55vw, 10px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 0.8vh, 10px);
+      min-height: 0;
+      position: relative;
+    }
+
+    .mvc-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: clamp(38px, 4.8vh, 52px);
+      flex-shrink: 0;
+    }
+
+    .vue-logo-badge {
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-42%);
+      z-index: 4;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.14));
+    }
+
+    .mvc-box {
+      background: var(--navy-mvc);
+      color: #FFFFFF;
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(15px, 1.1vw, 21px);
+      font-weight: 800;
+      border-radius: 5px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 8px rgba(40, 75, 140, 0.22);
+    }
+
+    .mvc-box .mvc-first {
+      color: var(--mvc-initial);
+    }
+
+    .vue-stack {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(5px, 0.7vh, 9px);
+    }
+
+    .client-item {
+      flex: 1 1 0;
+      background: #FFFFFF;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(14px, 1.02vw, 19px);
+      font-weight: 700;
+      color: #0F172A;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    /* Column 2: Security & Auth */
+    .col-security {
+      background: var(--col-security);
+    }
+
+    .col-security .col-title {
+      text-align: center;
+    }
+
+    .security-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 0.9vh, 12px);
+      padding-top: clamp(6px, 0.7vh, 10px);
+      margin-bottom: clamp(8px, 1vh, 14px);
+      flex-shrink: 0;
+    }
+
+    .rest-api-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: clamp(38px, 4.8vh, 52px);
+      padding-top: clamp(12px, 1.5vh, 18px);
+      z-index: 20;
+      position: relative;
+    }
+
+    .rest-api-label {
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(14px, 1vw, 19px);
+      font-weight: 800;
+      color: #0F172A;
+      background: rgba(201, 225, 242, 0.92);
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .shield-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0;
+    }
+
+    .security-stack {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(8px, 1.1vh, 13px);
+    }
+
+    .peach-card {
+      background: var(--card-peach);
+      border-radius: 12px;
+      padding: clamp(6px, 0.7vh, 10px) clamp(6px, 0.45vw, 10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(12px, 0.9vw, 17px);
+      font-weight: 800;
+      color: #1E293B;
+      line-height: 1.28;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+      width: 100%;
+      height: 100%;
+    }
+
+    .peach-card.has-corner-icon {
+      padding-top: clamp(14px, 1.8vh, 22px);
+    }
+
+    .corner-icon {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Column 3: Back-End */
+    .col-backend {
+      background: #FFFFFF;
+      border: 1.5px dashed var(--col-backend-border);
+    }
+
+    .backend-mvc-grid {
+      flex: 1 1 56%;
+      min-height: 0;
+      padding-top: clamp(6px, 0.7vh, 10px);
+      display: grid;
+      grid-template-columns: 44fr 56fr;
+      gap: clamp(14px, 1.6vw, 28px);
+      align-items: stretch;
+    }
+
+    .controller-column,
+    .model-column {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .controller-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--card-controller-body);
+      border-radius: 0 0 6px 6px;
+      padding: clamp(6px, 0.8vh, 12px) clamp(8px, 0.8vw, 14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: clamp(4px, 0.55vh, 8px);
+    }
+
+    .ctrl-line {
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(13px, 0.98vw, 18px);
+      font-weight: 700;
+      color: #0F172A;
+      text-align: center;
+      padding: clamp(3px, 0.35vh, 6px) 8px;
+      border-radius: 7px;
+      line-height: 1.2;
+    }
+
+    .ctrl-line.subtle-pill {
+      background: rgba(255, 255, 255, 0.42);
+    }
+
+    .model-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--card-model-body);
+      border-radius: 0 0 6px 6px;
+      padding: clamp(10px, 1.2vh, 16px) clamp(8px, 0.8vw, 14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(6px, 0.6vw, 10px);
+      position: relative;
+    }
+
+    .model-node-wrap {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 100%;
+    }
+
+    .model-box {
+      width: 100%;
+      height: clamp(54px, 7.2vh, 76px);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(15px, 1.08vw, 20px);
+      font-weight: 800;
+      color: #0F172A;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .model-box.service-box {
+      background: var(--card-service);
+    }
+
+    .model-box.dao-box {
+      background: var(--card-dao);
+    }
+
+    .dto-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+      padding-top: clamp(38px, 4.8vh, 52px);
+    }
+
+    .dto-label {
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(13px, 0.92vw, 17px);
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    /* MyBatis Bird Badge above DAO */
+    .mybatis-slot-wrap {
+      width: 100%;
+      height: clamp(44px, 5.4vh, 58px);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mybatis-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #93C5FD;
+      border-radius: 10px;
+      padding: 4px 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+      max-width: 100%;
+      height: 100%;
+    }
+
+    .mybatis-logo-img {
+      height: clamp(22px, 3vh, 34px);
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .mybatis-fallback {
+      display: none;
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(13px, 0.9vw, 16px);
+      font-weight: 900;
+      color: #1E293B;
+    }
+
+    .mysql-logo-img {
+      height: clamp(34px, 4.8vh, 54px);
+      width: auto;
+      max-width: 92%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.55));
+    }
+
+    .mysql-fallback {
+      display: none;
+    }
+
+    /* Back-End Bottom: Spring Icons & DI/AOP Bar */
+    .spring-icons-row {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      justify-items: center;
+      padding: clamp(8px, 1.3vh, 18px) clamp(8px, 1vw, 16px);
+      gap: 8px;
+    }
+
+    .spring-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      width: 100%;
+      min-height: clamp(68px, 9.2vh, 96px);
+    }
+
+    .spring-icon-caption {
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(11px, 0.76vw, 13px);
+      font-weight: 800;
+      color: #3F6212;
+      white-space: nowrap;
+    }
+
+    .spring-core-bar {
+      flex: 0 0 auto;
+      background: var(--bar-spring-core);
+      border-radius: 6px;
+      padding: clamp(8px, 1vh, 13px) 12px;
+      text-align: center;
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(14px, 1.05vw, 20px);
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.04em;
+    }
+
+    /* Column 4: Data & External */
+    .col-data {
+      background: var(--col-data);
+    }
+
+    .col-data .col-title {
+      text-align: center;
+    }
+
+    .data-stack {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(7px, 0.95vh, 12px);
+    }
+
+    .data-card-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(3px, 0.45vh, 6px);
+      width: 100%;
+      height: 100%;
+    }
+
+    .mysql-wordmark {
+      font-family: 'Pretendard', sans-serif;
+      font-size: clamp(14px, 1.02vw, 19px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .mysql-my { color: #00758F; }
+    .mysql-sql { color: #EA8C00; }
+
+    .data-sub {
+      font-family: 'Consolas', 'Pretendard', monospace;
+      font-size: clamp(12px, 0.92vw, 17px);
+      font-weight: 800;
+      color: #1E293B;
+      line-height: 1.2;
+    }
+
+    /* Bottom Foundation Bar */
+    .foundation-bar-slot {
+      flex: 0 0 auto;
+      height: clamp(46px, 6vh, 62px);
+      border-radius: 10px;
+    }
+
+    .foundation-bar-content {
+      width: 100%;
+      height: 100%;
+      background: var(--bar-bottom);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px;
+      font-size: clamp(15px, 1.12vw, 21px);
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      text-align: center;
+    }
+
+    /* ── Interactive Masking System (.arch-slot) ── */
+    .arch-slot {
+      position: relative;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .arch-slot.fill-slot {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      width: 100%;
+    }
+
+    .arch-slot.box-slot {
+      width: 100%;
+      height: 100%;
+      display: flex;
+    }
+
+    .arch-slot.inline-slot {
+      width: 100%;
+      min-height: clamp(28px, 3.6vh, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arch-slot.tx-slot {
+      width: 94%;
+      min-height: clamp(26px, 3.2vh, 36px);
+      margin-top: 2px;
+      border-radius: 8px;
+    }
+
+    .arch-slot.tx-slot.revealed .arch-slot-content {
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      padding: 2px 6px;
+    }
+
+    .mysql-static-card {
+      flex: 1 1 0;
+      min-height: 0;
+      height: auto;
+    }
+
+    .arch-slot-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.95);
+      filter: blur(5px);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .arch-slot.revealed .arch-slot-content {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+
+    .arch-mask {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, #334155 0%, #1E293B 100%);
+      border: 2px dashed #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: #F8FAFC;
+      z-index: 6;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.25s ease,
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    .arch-slot:not(.revealed):hover .arch-mask {
+      background: linear-gradient(135deg, #475569 0%, #334155 100%);
+      border-color: #E2E8F0;
+    }
+
+    .arch-slot.revealed .arch-mask {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .mask-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(16px, 1.15vw, 22px);
+      font-weight: 900;
+      color: #FDE047;
+      line-height: 1;
+    }
+
+    .mask-qmark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(22px, 1.45vw, 28px);
+      height: clamp(22px, 1.45vw, 28px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: clamp(13px, 0.92vw, 17px);
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .mask-hint-text {
+      font-size: clamp(13px, 0.9vw, 17px);
+      font-weight: 700;
+      color: #E2E8F0;
+      letter-spacing: -0.01em;
+    }
+
+    /* Compact mask tweaks for tighter slots (Controller header, Swagger, Interceptor, MyBatis) */
+    .arch-slot.compact-slot .mask-num {
+      font-size: clamp(14px, 1vw, 19px);
+    }
+
+    .arch-slot.compact-slot .mask-qmark {
+      width: clamp(18px, 1.2vw, 23px);
+      height: clamp(18px, 1.2vw, 23px);
+      font-size: clamp(12px, 0.8vw, 15px);
+    }
+
+    /* Active Question Target Pulse (when masked) */
+    .arch-slot.active-target:not(.revealed) {
+      z-index: 12;
+    }
+
+    .arch-slot.active-target:not(.revealed) .arch-mask {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      border: 2.5px solid #FDE047;
+      animation: targetPulse 1.55s ease-in-out infinite;
+    }
+
+    .arch-slot.active-target:not(.revealed) .mask-qmark {
+      background: #FDE047;
+      color: #1E1B4B;
+    }
+
+    @keyframes targetPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65), 0 6px 16px rgba(37, 99, 235, 0.35);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(37, 99, 235, 0), 0 8px 22px rgba(79, 70, 229, 0.5);
+        transform: scale(1.022);
+      }
+    }
+
+    /* Active Question Focus Ring (when already revealed) */
+    .arch-slot.active-target.revealed {
+      z-index: 10;
+      box-shadow: 0 0 0 3px #2563EB, 0 6px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .arch-slot.just-revealed {
+      animation: revealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes revealPop {
+      0% { transform: scale(0.95); }
+      45% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+
+    /* ── Right Panel: Quiz Controller (28%) ── */
+    .quiz-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-ui);
+      border-radius: var(--radius-lg);
+      padding: clamp(12px, 1.3vh, 18px);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.2vh, 16px);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* Q1 ~ Q7 Button Bar */
+    .q-nav-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .q-btn {
+      position: relative;
+      height: clamp(38px, 4.6vh, 48px);
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #334155;
+      border-radius: 10px;
+      font-size: clamp(13px, 0.92vw, 17px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-btn:hover {
+      border-color: #60A5FA;
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    .q-btn.is-revealed {
+      background: var(--emerald-soft);
+      border-color: #34D399;
+      color: #065F46;
+    }
+
+    .q-btn.is-revealed::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--emerald);
+    }
+
+    .q-btn.is-active {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      border-color: #1D4ED8;
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.32);
+    }
+
+    .q-btn.is-active.is-revealed::after {
+      background: #FDE047;
+    }
+
+    /* Center Question & Answer Card */
+    .quiz-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: clamp(14px, 1.8vh, 22px) clamp(14px, 1.3vw, 22px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.5vh, 18px);
+      cursor: pointer;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      overflow-y: auto;
+    }
+
+    .quiz-card:hover {
+      border-color: #93C5FD;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+    }
+
+    .quiz-card.card-revealed {
+      background: #FFFFFF;
+      border-color: #6EE7B7;
+      box-shadow: 0 6px 20px rgba(5, 150, 105, 0.09);
+    }
+
+    .quiz-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .q-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-badge-big {
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      color: #FFFFFF;
+      font-size: clamp(15px, 1.05vw, 20px);
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    .q-layer-tag {
+      font-size: clamp(12px, 0.84vw, 15px);
+      font-weight: 800;
+      color: #475569;
+      background: #E2E8F0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .q-state-badge {
+      font-size: clamp(12px, 0.82vw, 14px);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      white-space: nowrap;
+    }
+
+    .q-state-badge.revealed {
+      background: var(--emerald-soft);
+      color: #065F46;
+      border-color: var(--emerald-border);
+    }
+
+    .q-question-text {
+      font-size: clamp(16px, 1.12vw, 21px);
+      font-weight: 600;
+      line-height: 1.62;
+      color: #0F172A;
+      word-break: keep-all;
+    }
+
+    .q-lead {
+      display: block;
+      color: #334155;
+      font-weight: 600;
+      margin-bottom: clamp(8px, 1vh, 12px);
+    }
+
+    .q-ask {
+      display: block;
+      color: #0F172A;
+      font-weight: 700;
+    }
+
+    .q-question-text strong {
+      color: #1D4ED8;
+      font-weight: 800;
+      background: #DBEAFE;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .q-question-text code,
+    .q-summary-text code {
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 0.92em;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: #0F172A;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .reveal-prompt-box {
+      margin-top: auto;
+      border: 2px dashed #93C5FD;
+      background: #EFF6FF;
+      border-radius: 12px;
+      padding: clamp(12px, 1.5vh, 18px) 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      color: #1E40AF;
+      transition: all 0.25s ease;
+    }
+
+    .quiz-card:hover .reveal-prompt-box {
+      background: #DBEAFE;
+      border-color: #3B82F6;
+    }
+
+    .reveal-prompt-main {
+      font-size: clamp(15px, 1.02vw, 19px);
+      font-weight: 800;
+    }
+
+    .reveal-prompt-sub {
+      font-size: clamp(12px, 0.84vw, 15px);
+      font-weight: 600;
+      color: #3B82F6;
+    }
+
+    /* Answer & Summary Reveal Drawer */
+    .answer-drawer {
+      display: none;
+      flex-direction: column;
+      gap: clamp(10px, 1.2vh, 14px);
+      margin-top: auto;
+      animation: drawerSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .answer-drawer.open {
+      display: flex;
+    }
+
+    @keyframes drawerSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .answer-box {
+      background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+      border: 2px solid #10B981;
+      border-radius: 12px;
+      padding: clamp(10px, 1.3vh, 16px) clamp(12px, 1.1vw, 16px);
+    }
+
+    .answer-box-label {
+      font-size: clamp(12px, 0.84vw, 14px);
+      font-weight: 900;
+      color: #047857;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .answer-box-value {
+      font-size: clamp(17px, 1.2vw, 23px);
+      font-weight: 900;
+      color: #064E3B;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .summary-box {
+      background: #F1F5F9;
+      border-left: 4px solid #2563EB;
+      border-radius: 0 10px 10px 0;
+      padding: clamp(10px, 1.2vh, 14px) clamp(12px, 1vw, 16px);
+    }
+
+    .summary-box-label {
+      font-size: clamp(12px, 0.84vw, 14px);
+      font-weight: 900;
+      color: #1D4ED8;
+      margin-bottom: 5px;
+    }
+
+    .q-summary-text {
+      font-size: clamp(14px, 0.98vw, 18px);
+      font-weight: 600;
+      color: #1E293B;
+      line-height: 1.58;
+      word-break: keep-all;
+    }
+
+    /* Bottom Controls */
+    .quiz-controls {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-primary-reveal {
+      width: 100%;
+      height: clamp(44px, 5.4vh, 56px);
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+      color: #FFFFFF;
+      font-size: clamp(16px, 1.1vw, 20px);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary-reveal:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.42);
+    }
+
+    .btn-primary-reveal:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary-reveal.is-revealed-btn {
+      background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.26);
+    }
+
+    .control-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-ctrl {
+      height: clamp(36px, 4.2vh, 44px);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: clamp(12px, 0.86vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ctrl:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+      color: #0F172A;
+    }
+
+    .btn-ctrl.btn-reveal-all {
+      border-color: #A5B4FC;
+      background: #EEF2FF;
+      color: #3730A3;
+    }
+
+    .btn-ctrl.btn-reveal-all:hover {
+      background: #E0E7FF;
+      border-color: #6366F1;
+    }
+
+    .btn-ctrl.btn-reset {
+      border-color: #FECACA;
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    .btn-ctrl.btn-reset:hover {
+      background: #FEE2E2;
+      border-color: #F87171;
+    }
+
+    .kbd-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: clamp(11px, 0.76vw, 13px);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-key {
+      display: inline-block;
+      background: #E2E8F0;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.92em;
+      font-weight: 800;
+      margin-right: 3px;
+    }
+
+    /* Responsive fallback for narrower windows */
+    @media (max-width: 1180px) {
+      .mission-badge-text {
+        white-space: normal;
+        font-size: 13px;
+      }
+      .header-title {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ── Top Header ── -->
+    <header class="app-header">
+      <div class="header-title-group">
+        <div class="header-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 6h16M4 12h10M4 18h14" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="18.5" cy="12" r="2.5" fill="#FDE047"/>
+          </svg>
+        </div>
+        <h1 class="header-title">1학기 아키텍처 릴레이: 요청 하나가 여행을 떠난다</h1>
+      </div>
+
+      <div class="mission-badge" title="미션: 사용자가 [AI 맞춤 여행 코스 생성 및 저장] 버튼을 눌렀을 때, 화면에서 DB까지 무슨 일이 벌어질까?">
+        <span class="mission-badge-tag">미션</span>
+        <span class="mission-badge-text">사용자가 [AI 맞춤 여행 코스 생성 및 저장] 버튼을 눌렀을 때, 화면에서 DB까지 무슨 일이 벌어질까?</span>
+      </div>
+
+      <div class="header-status">
+        <div class="progress-pill" id="progress-pill">
+          <span id="progress-text">0 / 7 공개</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Main Workspace (72% Architecture / 28% Quiz) ── -->
+    <main class="workspace">
+      <!-- Left 72%: Architecture Map -->
+      <section class="arch-panel" aria-label="전체 아키텍처 다이어그램">
+        <div class="arch-columns-wrap" id="arch-columns-wrap">
+          <!-- Dynamic 1:1 Pixel-Matched Connector Arrow SVG Overlay -->
+          <svg id="connector-overlay" width="100" height="100" viewBox="0 0 100 100" aria-hidden="true"></svg>
+
+          <!-- Column 1: Client -->
+          <div class="arch-col col-client-only">
+            <div class="col-title">Client</div>
+            <div class="client-device-body">
+              <div class="client-device-card">
+                <svg class="browser-svg" width="56" height="52" viewBox="0 0 56 52" fill="none" aria-label="브라우저">
+                  <rect x="2" y="3" width="52" height="46" rx="6" fill="#DCECFB" stroke="#0F172A" stroke-width="2.2"/>
+                  <path d="M2 14H54" stroke="#0F172A" stroke-width="2"/>
+                  <path d="M2 9C2 5.686 4.686 3 8 3H48C51.314 3 54 5.686 54 9V14H2V9Z" fill="#0EA5E9" stroke="#0F172A" stroke-width="2.2"/>
+                  <circle cx="9.5" cy="8.5" r="2" fill="#FFFFFF"/>
+                  <circle cx="16" cy="8.5" r="2" fill="#FFFFFF"/>
+                  <circle cx="22.5" cy="8.5" r="2" fill="#FFFFFF"/>
+                  <rect x="7" y="30" width="42" height="11" rx="3" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+                  <line x1="12" y1="35.5" x2="32" y2="35.5" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="42" cy="35" r="3" fill="#93C5FD" stroke="#0F172A" stroke-width="1.6"/>
+                  <line x1="44.2" y1="37.2" x2="46.5" y2="39.5" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="client-device-label">Browser</span>
+                <span class="client-device-sub">사용자</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- HTTP Bridge between Client & Front-End -->
+          <div class="http-bridge-lane" aria-hidden="true">
+            <span class="http-label">HTTP</span>
+            <svg class="http-arrow-svg" width="48" height="14" viewBox="0 0 48 14" fill="none">
+              <line x1="6" y1="7" x2="42" y2="7" stroke="#4A84C6" stroke-width="2.4"/>
+              <polygon points="1,7 9,3 9,11" fill="#4A84C6"/>
+              <polygon points="47,7 39,3 39,11" fill="#4A84C6"/>
+            </svg>
+          </div>
+
+          <!-- Column 2: Front-End -->
+          <div class="arch-col col-frontend">
+            <div class="col-title">Front-End</div>
+            <div class="vue-frame">
+                <div class="mvc-header-row">
+                  <!-- Vue Logo SVG -->
+                  <div class="vue-logo-badge" aria-hidden="true">
+                    <svg width="36" height="32" viewBox="0 0 36 32" fill="none">
+                      <polygon points="0,0 7.2,0 18,18.7 28.8,0 36,0 18,31.2" fill="#41B883"/>
+                      <polygon points="7.2,0 14.2,0 18,6.6 21.8,0 28.8,0 18,18.7" fill="#35495E"/>
+                    </svg>
+                  </div>
+                  <div class="mvc-box" id="box-view"><span class="mvc-first">V</span>iew</div>
+                </div>
+
+                <div class="vue-stack">
+                  <div class="client-item">Vue3 SPA</div>
+                  <div class="client-item">SFC/Vite</div>
+
+                  <!-- Q1: Vue Router -->
+                  <div class="arch-slot fill-slot" data-q="1" role="button" tabindex="0" aria-label="문제 1 가림막">
+                    <div class="arch-slot-content">
+                      <div class="client-item" style="width:100%;height:100%;">Vue Router</div>
+                    </div>
+                    <div class="arch-mask">
+                      <span class="mask-num">①</span>
+                      <span class="mask-qmark">?</span>
+                    </div>
+                    
+                  </div>
+
+                  <!-- Q2: Axios -->
+                  <div class="arch-slot fill-slot" data-q="2" role="button" tabindex="0" aria-label="문제 2 가림막 Axios">
+                    <div class="arch-slot-content">
+                      <div class="client-item" style="width:100%;height:100%;">Axios</div>
+                    </div>
+                    <div class="arch-mask">
+                      <span class="mask-num">②</span>
+                      <span class="mask-qmark">?</span>
+                    </div>
+                    
+                  </div>
+
+                  <!-- Q2: Pinia -->
+                  <div class="arch-slot fill-slot" data-q="2" role="button" tabindex="0" aria-label="문제 2 가림막 Pinia">
+                    <div class="arch-slot-content">
+                      <div class="client-item" style="width:100%;height:100%;">Pinia</div>
+                    </div>
+                    <div class="arch-mask">
+                      <span class="mask-num">②</span>
+                      <span class="mask-qmark">?</span>
+                    </div>
+                    
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          <!-- Column 3: Security & Auth -->
+          <div class="arch-col col-security">
+            <div class="col-title">Security &amp; Auth</div>
+
+            <div class="security-top">
+              <div class="rest-api-row">
+                <!-- Yellow {...} REST API Icon -->
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <circle cx="14" cy="14" r="13" fill="#F4C400"/>
+                  <path d="M10.5 8.5C9 8.5 8.5 9.3 8.5 10.6V12.2C8.5 13.1 7.9 13.8 7 14C7.9 14.2 8.5 14.9 8.5 15.8V17.4C8.5 18.7 9 19.5 10.5 19.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M17.5 8.5C19 8.5 19.5 9.3 19.5 10.6V12.2C19.5 13.1 20.1 13.8 21 14C20.1 14.2 19.5 14.9 19.5 15.8V17.4C19.5 18.7 19 19.5 17.5 19.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="11.4" cy="14" r="1.2" fill="#FFFFFF"/>
+                  <circle cx="14" cy="14" r="1.2" fill="#FFFFFF"/>
+                  <circle cx="16.6" cy="14" r="1.2" fill="#FFFFFF"/>
+                </svg>
+                <span class="rest-api-label">REST API</span>
+              </div>
+
+              <!-- Green Spring Security Shield Icon -->
+              <div class="shield-wrap" aria-label="Spring Security">
+                <svg width="52" height="60" viewBox="0 0 52 60" fill="none">
+                  <path d="M26 3L48 10V29C48 43.5 38.6 52.8 26 57C13.4 52.8 4 43.5 4 29V10L26 3Z" fill="#6DB33F"/>
+                  <path d="M4 25H48" stroke="#C9E1F2" stroke-width="2.2"/>
+                  <circle cx="26" cy="25" r="7" fill="#FFFFFF"/>
+                  <circle cx="26" cy="23.5" r="2.2" fill="#6DB33F"/>
+                  <path d="M25 25.2H27L27.6 29.2H24.4L25 25.2Z" fill="#6DB33F"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="security-stack">
+              <!-- Q3: SecurityFilterChain -->
+              <div class="arch-slot fill-slot" data-q="3" role="button" tabindex="0" aria-label="문제 3 가림막 SecurityFilterChain">
+                <div class="arch-slot-content">
+                  <div class="peach-card">SecurityFilter<br/>Chain</div>
+                </div>
+                <div class="arch-mask">
+                  <span class="mask-num">③</span>
+                  <span class="mask-qmark">?</span>
+                </div>
+                
+              </div>
+
+              <!-- Q3: JWT Access/Refresh -->
+              <div class="arch-slot fill-slot" data-q="3" role="button" tabindex="0" aria-label="문제 3 가림막 JWT">
+                <div class="arch-slot-content">
+                  <div class="peach-card has-corner-icon">
+                    <span class="corner-icon" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+                        <g stroke-width="2.4" stroke-linecap="round">
+                          <line x1="13" y1="2.5" x2="13" y2="9.5" stroke="#FB015B"/>
+                          <line x1="13" y1="16.5" x2="13" y2="23.5" stroke="#00B9F1"/>
+                          <line x1="5.5" y1="5.5" x2="10.2" y2="10.2" stroke="#D63AFF"/>
+                          <line x1="15.8" y1="15.8" x2="20.5" y2="20.5" stroke="#00F2E6"/>
+                          <line x1="2.5" y1="13" x2="9.5" y2="13" stroke="#D63AFF"/>
+                          <line x1="16.5" y1="13" x2="23.5" y2="13" stroke="#FB015B"/>
+                          <line x1="5.5" y1="20.5" x2="10.2" y2="15.8" stroke="#00B9F1"/>
+                          <line x1="15.8" y1="10.2" x2="20.5" y2="5.5" stroke="#FF6B00"/>
+                        </g>
+                      </svg>
+                    </span>
+                    JWT<br/>Access/Refresh
+                  </div>
+                </div>
+                <div class="arch-mask">
+                  <span class="mask-num">③</span>
+                  <span class="mask-qmark">?</span>
+                </div>
+                
+              </div>
+
+              <!-- Q3: OAuth2 -->
+              <div class="arch-slot fill-slot" data-q="3" role="button" tabindex="0" aria-label="문제 3 가림막 OAuth2">
+                <div class="arch-slot-content">
+                  <div class="peach-card has-corner-icon">
+                    <span class="corner-icon" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+                        <circle cx="13" cy="13" r="11.5" fill="#181717"/>
+                        <path d="M13 6.2C9.2 6.2 6.2 9.2 6.2 13C6.2 16 8.1 18.6 10.8 19.5C11.1 19.6 11.3 19.3 11.3 19.1V17.7C9.4 18.1 9 16.9 9 16.9C8.7 16.1 8.2 15.9 8.2 15.9C7.6 15.5 8.3 15.5 8.3 15.5C9 15.6 9.3 16.2 9.3 16.2C9.9 17.3 10.9 17 11.3 16.8C11.4 16.4 11.5 16.1 11.7 15.9C10.2 15.7 8.6 15.1 8.6 12.6C8.6 11.9 8.9 11.3 9.3 10.8C9.2 10.6 9 9.9 9.4 9C9.4 9 10 8.8 11.3 9.7C11.8 9.5 12.4 9.5 13 9.5C13.6 9.5 14.2 9.5 14.7 9.7C16 8.8 16.6 9 16.6 9C17 9.9 16.8 10.6 16.7 10.8C17.1 11.3 17.4 11.9 17.4 12.6C17.4 15.1 15.8 15.7 14.3 15.9C14.5 16.1 14.8 16.5 14.8 17.1V19.1C14.8 19.3 14.9 19.6 15.3 19.5C17.9 18.6 19.8 16 19.8 13C19.8 9.2 16.8 6.2 13 6.2Z" fill="#FFFFFF"/>
+                      </svg>
+                    </span>
+                    OAuth2
+                  </div>
+                </div>
+                <div class="arch-mask">
+                  <span class="mask-num">③</span>
+                  <span class="mask-qmark">?</span>
+                </div>
+                
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: Back-End -->
+          <div class="arch-col col-backend">
+            <div class="col-title">Back-End</div>
+
+            <div class="backend-mvc-grid">
+              <!-- Controller Sub-Column -->
+              <div class="controller-column">
+                <div class="mvc-header-row">
+                  <div class="mvc-box" id="box-controller"><span class="mvc-first">C</span>ontroller</div>
+                </div>
+
+                <div class="controller-body">
+                  <div class="ctrl-line">Rest API</div>
+
+                  <!-- Q7: Swagger -->
+                  <div class="arch-slot inline-slot compact-slot" data-q="7" role="button" tabindex="0" aria-label="문제 7 가림막 Swagger">
+                    <div class="arch-slot-content">
+                      <div class="ctrl-line subtle-pill" style="width:100%;">Swagger</div>
+                    </div>
+                    <div class="arch-mask">
+                      <span class="mask-num">⑦</span>
+                      <span class="mask-qmark">?</span>
+                    </div>
+                    
+                  </div>
+
+                  <!-- Q4: Interceptor -->
+                  <div class="arch-slot inline-slot compact-slot" data-q="4" role="button" tabindex="0" aria-label="문제 4 가림막 Interceptor">
+                    <div class="arch-slot-content">
+                      <div class="ctrl-line subtle-pill" style="width:100%;">Interceptor</div>
+                    </div>
+                    <div class="arch-mask">
+                      <span class="mask-num">④</span>
+                      <span class="mask-qmark">?</span>
+                    </div>
+                    
+                  </div>
+
+                  <!-- Q4: @RestController -->
+                  <div class="arch-slot inline-slot compact-slot" data-q="4" role="button" tabindex="0" aria-label="문제 4 가림막 @RestController">
+                    <div class="arch-slot-content">
+                      <div class="ctrl-line subtle-pill" style="width:100%;">@RestController</div>
+                    </div>
+                    <div class="arch-mask">
+                      <span class="mask-num">④</span>
+                      <span class="mask-qmark">?</span>
+                    </div>
+                    
+                  </div>
+                </div>
+              </div>
+
+              <!-- Model Sub-Column -->
+              <div class="model-column">
+                <div class="mvc-header-row">
+                  <div class="mvc-box" id="box-model"><span class="mvc-first">M</span>odel</div>
+                </div>
+
+                <div class="model-body">
+                  <!-- Service -->
+                  <div class="model-node-wrap">
+                    <div style="height: clamp(44px, 5.4vh, 58px); margin-bottom: 6px;"></div>
+                    <!-- Q4: Service -->
+                    <div class="arch-slot" style="width:100%; height:clamp(54px, 7.2vh, 76px);" data-q="4" role="button" tabindex="0" aria-label="문제 4 가림막 Service">
+                      <div class="arch-slot-content">
+                        <div class="model-box service-box">Service</div>
+                      </div>
+                      <div class="arch-mask">
+                        <span class="mask-num">④</span>
+                        <span class="mask-qmark">?</span>
+                      </div>
+                      
+                    </div>
+                  </div>
+
+                  <!-- DTO Bidirectional Arrow -->
+                  <div class="dto-bridge">
+                    <span class="dto-label">DTO</span>
+                    <svg width="48" height="14" viewBox="0 0 48 14" fill="none" aria-hidden="true">
+                      <line x1="6" y1="7" x2="42" y2="7" stroke="#4A84C6" stroke-width="2.2"/>
+                      <polygon points="1,7 9,3 9,11" fill="#4A84C6"/>
+                      <polygon points="47,7 39,3 39,11" fill="#4A84C6"/>
+                    </svg>
+                  </div>
+
+                  <!-- DAO + MyBatis Bird -->
+                  <div class="model-node-wrap">
+                    <!-- Q4: MyBatis Official Logo -->
+                    <div class="mybatis-slot-wrap">
+                      <div class="arch-slot box-slot compact-slot" data-q="4" role="button" tabindex="0" aria-label="문제 4 가림막 MyBatis">
+                        <div class="arch-slot-content">
+                          <div class="mybatis-content" title="MyBatis 공식 로고">
+                            <img
+                              class="mybatis-logo-img"
+                              src="https://mybatis.org/images/mybatis-logo.png"
+                              alt="MyBatis"
+                              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                            />
+                            <span class="mybatis-fallback">MyBatis</span>
+                          </div>
+                        </div>
+                        <div class="arch-mask">
+                          <span class="mask-num">④</span>
+                          <span class="mask-qmark">?</span>
+                        </div>
+                        
+                      </div>
+                    </div>
+
+                    <!-- Q4: DAO -->
+                    <div class="arch-slot" style="width:100%; height:clamp(54px, 7.2vh, 76px);" data-q="4" role="button" tabindex="0" aria-label="문제 4 가림막 DAO">
+                      <div class="arch-slot-content">
+                        <div class="model-box dao-box">DAO</div>
+                      </div>
+                      <div class="arch-mask">
+                        <span class="mask-num">④</span>
+                        <span class="mask-qmark">?</span>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Spring Ecosystem Icons -->
+            <div class="spring-icons-row">
+              <!-- 1. Spring Framework -->
+              <div class="spring-icon-item" title="Spring Framework">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-label="Spring Framework">
+                  <circle cx="28" cy="28" r="25" fill="#6DB33F"/>
+                  <path d="M43 16C42 29 33 41 18 41C14 41 11 39.2 11 39.2C18 39.2 25 36.2 31.5 29.8C25.5 34.4 17.8 36 12.5 35.5C11.5 25 20.5 16 34.5 16H43Z" fill="#FFFFFF"/>
+                  <circle cx="15" cy="37" r="2.2" fill="#6DB33F"/>
+                </svg>
+                <span class="spring-icon-caption">Spring</span>
+              </div>
+
+              <!-- 2. Spring Boot -->
+              <div class="spring-icon-item" title="Spring Boot">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-label="Spring Boot">
+                  <polygon points="28,3 50,15.5 50,40.5 28,53 6,40.5 6,15.5" fill="#6DB33F"/>
+                  <path d="M21 19.5A11 11 0 1 0 35 19.5" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+                  <line x1="28" y1="13" x2="28" y2="27" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>
+                </svg>
+                <span class="spring-icon-caption">Spring Boot</span>
+              </div>
+
+              <!-- 3. Spring AI (Always Visible) -->
+              <div class="spring-icon-item" title="Spring AI">
+                <svg width="62" height="56" viewBox="0 0 62 56" fill="none" aria-label="Spring AI">
+                  <path d="M26 7L8 49H16.5L20.3 39.5H33.7L37.5 49H46L28 7H26ZM22.8 32.8L27 21.8L31.2 32.8H22.8Z" fill="#6DB33F"/>
+                  <path d="M27 25C22.5 25 18 28.5 18.5 34C22.5 34.2 27.5 31.8 29.5 26.8C28.8 25.6 27.9 25 27 25Z" fill="#FFFFFF"/>
+                  <circle cx="53.5" cy="14" r="4.2" fill="#6DB33F"/>
+                  <rect x="49.8" y="23" width="7.4" height="26" rx="2.5" fill="#6DB33F"/>
+                </svg>
+                <span class="spring-icon-caption">Spring AI</span>
+              </div>
+
+              <!-- 4. Spring Data / Layered Stack -->
+              <div class="spring-icon-item" title="Spring Data">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-label="Spring Data">
+                  <polygon points="28,6 49,17 28,28 7,17" fill="#6DB33F"/>
+                  <polyline points="7,27 28,38 49,27" stroke="#6DB33F" stroke-width="5" stroke-linejoin="round" fill="none"/>
+                  <polyline points="7,37 28,48 49,37" stroke="#6DB33F" stroke-width="5" stroke-linejoin="round" fill="none"/>
+                </svg>
+                <span class="spring-icon-caption">Spring Data</span>
+              </div>
+            </div>
+
+            <!-- DI / AOP / PSA / POJO Bar -->
+            <div class="spring-core-bar">DI / AOP / PSA / POJO</div>
+          </div>
+
+          <!-- Column 4: Data & External -->
+          <div class="arch-col col-data">
+            <div class="col-title">Data &amp; External</div>
+
+            <div class="data-stack">
+              <!-- MySQL (Logo Always Visible) + Q6: T.X, MVCC -->
+              <div class="peach-card mysql-static-card">
+                <div class="data-card-inner">
+                  <img
+                    class="mysql-logo-img"
+                    src="https://www.mysql.com/common/logos/logo-mysql-170x115.png"
+                    alt="MySQL"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                  />
+                  <span class="mysql-wordmark mysql-fallback"><span class="mysql-my">My</span><span class="mysql-sql">SQL</span></span>
+
+                  <div class="arch-slot inline-slot compact-slot tx-slot" data-q="6" role="button" tabindex="0" aria-label="문제 6 가림막 T.X, MVCC">
+                    <div class="arch-slot-content">
+                      <span class="data-sub">T.X, MVCC</span>
+                    </div>
+                    <div class="arch-mask">
+                      <span class="mask-num">⑥</span>
+                      <span class="mask-qmark">?</span>
+                    </div>
+                    
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q5: Embedding/RAG -->
+              <div class="arch-slot fill-slot" data-q="5" role="button" tabindex="0" aria-label="문제 5 가림막 Embedding/RAG">
+                <div class="arch-slot-content">
+                  <div class="peach-card">
+                    <div class="data-card-inner">
+                      <svg width="34" height="32" viewBox="0 0 34 32" fill="none" aria-hidden="true">
+                        <polygon points="17,2 31,8.5 17,15 3,8.5" fill="#DC2626"/>
+                        <path d="M3 13.5L17 20L31 13.5V18L17 24.5L3 18V13.5Z" fill="#B91C1C"/>
+                        <path d="M3 20.5L17 27L31 20.5V25L17 31.5L3 25V20.5Z" fill="#991B1B"/>
+                        <circle cx="17" cy="8.5" r="2.2" fill="#FFFFFF"/>
+                      </svg>
+                      <span class="data-sub">Embedding/RAG</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="arch-mask">
+                  <span class="mask-num">⑤</span>
+                  <span class="mask-qmark">?</span>
+                </div>
+                
+              </div>
+
+              <!-- Q5: LLM API -->
+              <div class="arch-slot fill-slot" data-q="5" role="button" tabindex="0" aria-label="문제 5 가림막 LLM API">
+                <div class="arch-slot-content">
+                  <div class="peach-card">
+                    <div class="data-card-inner">
+                      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+                        <g stroke="#1E293B" stroke-width="2" fill="none">
+                          <circle cx="17" cy="11" r="6.2"/>
+                          <circle cx="22.2" cy="14" r="6.2"/>
+                          <circle cx="22.2" cy="20" r="6.2"/>
+                          <circle cx="17" cy="23" r="6.2"/>
+                          <circle cx="11.8" cy="20" r="6.2"/>
+                          <circle cx="11.8" cy="14" r="6.2"/>
+                        </g>
+                      </svg>
+                      <span class="data-sub">LLM API</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="arch-mask">
+                  <span class="mask-num">⑤</span>
+                  <span class="mask-qmark">?</span>
+                </div>
+                
+              </div>
+
+              <!-- Q5: 외부 API -->
+              <div class="arch-slot fill-slot" data-q="5" role="button" tabindex="0" aria-label="문제 5 가림막 외부 API">
+                <div class="arch-slot-content">
+                  <div class="peach-card">
+                    <div class="data-card-inner">
+                      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+                        <rect x="4" y="13" width="26" height="17" rx="3" fill="#FDE047" stroke="#EA580C" stroke-width="1.8"/>
+                        <path d="M12.5 13V30M21.5 13V30" stroke="#F59E0B" stroke-width="1.6"/>
+                        <path d="M17 3C12.8 3 9.5 6.2 9.5 10.3C9.5 15.6 17 24 17 24C17 24 24.5 15.6 24.5 10.3C24.5 6.2 21.2 3 17 3Z" fill="#EF4444" stroke="#991B1B" stroke-width="1.6"/>
+                        <circle cx="17" cy="10.2" r="3" fill="#FFFFFF"/>
+                      </svg>
+                      <span class="data-sub">외부 API</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="arch-mask">
+                  <span class="mask-num">⑤</span>
+                  <span class="mask-qmark">?</span>
+                </div>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Foundation Bar (Q7) -->
+        <div class="arch-slot foundation-bar-slot" data-q="7" role="button" tabindex="0" aria-label="문제 7 가림막 하단 기반 바">
+          <div class="arch-slot-content">
+            <div class="foundation-bar-content">
+              SDD 기반 기획 &amp; 설계(요구사항 명세, 아키텍처 설계) + JUnit Test
+            </div>
+          </div>
+          <div class="arch-mask">
+            <span class="mask-num">⑦</span>
+            <span class="mask-qmark">?</span>
+            <span class="mask-hint-text">아키텍처 하단 기반 (요구사항 명세 · 설계 · 테스트)</span>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- Right 28%: Quiz Console -->
+      <aside class="quiz-panel" aria-label="퀴즈 제어 패널">
+        <!-- Q1 ~ Q7 Navigation Buttons -->
+        <nav class="q-nav-bar" id="q-nav-bar" aria-label="문제 선택">
+          <!-- Rendered by JS -->
+        </nav>
+
+        <!-- Question & Answer Card -->
+        <div class="quiz-card" id="quiz-card" role="button" tabindex="0" aria-label="문제 카드 클릭 시 정답 공개">
+          <div class="quiz-card-top">
+            <div class="q-meta-left">
+              <span class="q-badge-big" id="card-q-num">Q1</span>
+              <span class="q-layer-tag" id="card-q-layer">Client &amp; Front-End</span>
+            </div>
+            <span class="q-state-badge" id="card-state-badge">미공개</span>
+          </div>
+
+          <div class="q-question-text" id="card-question"></div>
+
+          <div class="reveal-prompt-box" id="reveal-prompt-box">
+            <div class="reveal-prompt-main">클릭 또는 Space 키로 정답 공개</div>
+            <div class="reveal-prompt-sub">왼쪽 아키텍처의 강조된 가림막을 눌러도 공개됩니다</div>
+          </div>
+
+          <div class="answer-drawer" id="answer-drawer">
+            <div class="answer-box">
+              <div class="answer-box-label">✓ 정답</div>
+              <div class="answer-box-value" id="card-answer"></div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-box-label">한 줄 정리</div>
+              <div class="q-summary-text" id="card-summary"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Control Buttons -->
+        <div class="quiz-controls">
+          <button type="button" class="btn-primary-reveal" id="btn-reveal">
+            <span id="btn-reveal-text">정답 공개</span>
+          </button>
+
+          <div class="control-sub-row">
+            <button type="button" class="btn-ctrl" id="btn-prev" title="이전 문제 (←)">← 이전</button>
+            <button type="button" class="btn-ctrl" id="btn-next" title="다음 문제 (→)">다음 →</button>
+            <button type="button" class="btn-ctrl btn-reveal-all" id="btn-reveal-all">전체 공개</button>
+            <button type="button" class="btn-ctrl btn-reset" id="btn-reset">초기화</button>
+          </div>
+
+          <div class="kbd-legend">
+            <span><kbd class="kbd-key">1</kbd>~<kbd class="kbd-key">7</kbd>문제 선택</span>
+            <span><kbd class="kbd-key">←</kbd><kbd class="kbd-key">→</kbd>이동</span>
+            <span><kbd class="kbd-key">Space</kbd>정답 공개</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const QUESTIONS = [
+        {
+          id: 1,
+          circle: '①',
+          layer: 'Front-End',
+          questionHtml: '<span class="q-lead">로그인하지 않은 사용자가 주소창에 <code>/my-trip</code>을 직접 입력했습니다.</span><span class="q-ask">백엔드에 요청을 보내기도 전에, <strong>Vue 화면단에서 가장 먼저 진입을 막는 도구와 기능</strong>은 무엇일까요?</span>',
+          answer: 'Vue Router (Navigation Guard)',
+          summaryHtml: 'SPA는 브라우저가 페이지 이동을 제어하므로 <code>beforeEach</code> 가드로 1차 진입을 차단합니다. 단, 이는 UX용 1차 방어일 뿐 최종 보안 검증은 백엔드(Q3)가 책임집니다.'
+        },
+        {
+          id: 2,
+          circle: '②',
+          layer: 'Front-End',
+          questionHtml: '<span class="q-lead">로그인을 마치고 <strong>[AI 코스 생성]</strong> 버튼을 눌렀습니다.</span><span class="q-ask">전역에 보관된 <strong>로그인 토큰을 꺼내오는 저장소</strong>와, <strong>백엔드로 비동기 HTTP 요청을 보내는 도구</strong> 2가지는?</span>',
+          answer: 'Pinia (전역 상태 저장소) · Axios (HTTP 클라이언트)',
+          summaryHtml: '<code>Pinia</code>로 인증 상태를 중앙 관리하고, <code>Axios Interceptor</code>로 모든 요청 헤더에 토큰을 자동 주입하는 패턴이 최종 프로젝트의 기본기입니다.'
+        },
+        {
+          id: 3,
+          circle: '③',
+          layer: 'Security & Auth',
+          questionHtml: '<span class="q-lead">요청이 Spring Boot 서버에 도착했습니다.</span><span class="q-ask">컨트롤러 진입 전 <strong>인증·인가를 검문하는 보안 관문</strong>, 세션 대신 헤더에 담는 <strong>무상태(Stateless) 신분증</strong>, 그리고 <strong>소셜 로그인 연동 표준</strong>은?</span>',
+          answer: 'SecurityFilterChain · JWT (Access / Refresh) · OAuth2',
+          summaryHtml: '서버가 세션을 들고 있지 않아(Stateless) 서버 확장(Scale-out)에 유리하며, 짧은 <code>Access Token</code>과 재발급용 <code>Refresh Token</code>을 분리해 보안과 편의성을 함께 잡습니다.'
+        },
+        {
+          id: 4,
+          circle: '④',
+          layer: 'Back-End · 3계층',
+          questionHtml: '<span class="q-lead">보안 검문을 통과했습니다!</span><span class="q-ask">공통 전처리 관문을 지나 JSON 요청을 받아 비즈니스 로직과 DB 매핑까지 이어지는 <strong>백엔드 3계층과 SQL 매퍼</strong>를 순서대로 말해볼까요?</span>',
+          answer: 'Interceptor → @RestController → Service → DAO (MyBatis)',
+          summaryHtml: 'HTML 화면이 아닌 JSON 데이터를 직접 반환하므로 <code>@RestController</code>를 쓰며, 계층을 분리해 두어야 화면이 바뀌어도 Service와 DAO(MyBatis) 코드를 고치지 않아도 됩니다.'
+        },
+        {
+          id: 5,
+          circle: '⑤',
+          layer: 'Spring AI & External',
+          questionHtml: '<span class="q-lead">단순 <strong>LLM 호출</strong>만 하면 없는 유령 맛집을 지어내는 <strong>환각(Hallucination)</strong>이 생깁니다.</span><span class="q-ask">우리 DB의 검증된 관광지 데이터를 먼저 검색해 프롬프트에 결합하는 기술과, 실시간 날씨·지도 정보를 보강하는 연동 구조는?</span>',
+          answer: 'Embedding / RAG · LLM API · 외부 API',
+          summaryHtml: '<code>Spring AI</code>를 중심으로 우리 DB의 검증 데이터(RAG)와 실시간 외부 API 결과를 근거로 LLM에 전달해야 신뢰할 수 있는 여행 코스를 생성할 수 있습니다.'
+        },
+        {
+          id: 6,
+          circle: '⑥',
+          layer: 'MySQL · Transaction',
+          questionHtml: '<span class="q-lead">생성된 여행 코스(제목)와 상세 일정(5개 장소)을 MySQL에 한 번에 저장합니다.</span><span class="q-ask">3번째 일정 저장 중 에러가 나면 코스 제목까지 <strong>전부 롤백</strong>해야 하죠. Service에 붙일 어노테이션과 MySQL의 <strong>원자성·동시성 제어 메커니즘</strong>은?</span>',
+          answer: '@Transactional · T.X (트랜잭션) & MVCC',
+          summaryHtml: '에러 시 이전 INSERT까지 모두 되돌리는 것은 <code>@Transactional</code>과 <code>T.X</code>(원자성)의 역할이며, 여러 사용자가 동시에 조회·수정할 때 충돌을 줄이는 메커니즘이 <code>MVCC</code>입니다.'
+        },
+        {
+          id: 7,
+          circle: '⑦',
+          layer: 'SDD · API · Test',
+          questionHtml: '<span class="q-lead">이 거대한 아키텍처가 무너지지 않게 바닥에서 받쳐주는 3총사입니다.</span><span class="q-ask"><strong>구현 전 요구사항을 명세하는 설계 방식</strong>, <strong>프론트·백엔드 API 약속 문서</strong>, 그리고 <strong>코드 자동 검증 도구</strong>는?</span>',
+          answer: 'SDD 기반 기획 & 설계 · Swagger · JUnit Test',
+          summaryHtml: '코딩 전 SDD로 스펙을 확정하고, Swagger로 프론트·백엔드 API 계약을 맞춘 뒤, JUnit 테스트로 검증하는 습관이 최종 프로젝트의 완성도를 가릅니다.'
+        }
+      ];
+
+      // State
+      let currentQ = 1;
+      const revealedSet = new Set();
+
+      // DOM References
+      const navBar = document.getElementById('q-nav-bar');
+      const quizCard = document.getElementById('quiz-card');
+      const cardQNum = document.getElementById('card-q-num');
+      const cardQLayer = document.getElementById('card-q-layer');
+      const cardStateBadge = document.getElementById('card-state-badge');
+      const cardQuestion = document.getElementById('card-question');
+      const revealPromptBox = document.getElementById('reveal-prompt-box');
+      const answerDrawer = document.getElementById('answer-drawer');
+      const cardAnswer = document.getElementById('card-answer');
+      const cardSummary = document.getElementById('card-summary');
+      const btnReveal = document.getElementById('btn-reveal');
+      const btnRevealText = document.getElementById('btn-reveal-text');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnRevealAll = document.getElementById('btn-reveal-all');
+      const btnReset = document.getElementById('btn-reset');
+      const progressPill = document.getElementById('progress-pill');
+      const progressText = document.getElementById('progress-text');
+
+      const allSlots = Array.from(document.querySelectorAll('.arch-slot'));
+
+      // Build Q1~Q7 buttons
+      function buildNavButtons() {
+        navBar.innerHTML = '';
+        QUESTIONS.forEach((q) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'q-btn';
+          btn.dataset.q = String(q.id);
+          btn.textContent = 'Q' + q.id;
+          btn.title = 'Q' + q.id + ' 선택 (단축키 ' + q.id + ')';
+          btn.addEventListener('click', () => {
+            selectQuestion(q.id);
+            btn.blur();
+          });
+          navBar.appendChild(btn);
+        });
+      }
+
+      // Update UI to match currentQ & revealedSet
+      function render(justRevealedIds = []) {
+        const qData = QUESTIONS[currentQ - 1];
+        const isCurrentRevealed = revealedSet.has(currentQ);
+
+        // 1. Update Q1~Q7 nav buttons
+        navBar.querySelectorAll('.q-btn').forEach((btn) => {
+          const qId = Number(btn.dataset.q);
+          btn.classList.toggle('is-active', qId === currentQ);
+          btn.classList.toggle('is-revealed', revealedSet.has(qId));
+        });
+
+        // 2. Update Architecture Slots
+        allSlots.forEach((slot) => {
+          const slotQ = Number(slot.dataset.q);
+          const isRev = revealedSet.has(slotQ);
+          slot.classList.toggle('revealed', isRev);
+          slot.classList.toggle('active-target', slotQ === currentQ);
+
+          if (justRevealedIds.includes(slotQ)) {
+            slot.classList.remove('just-revealed');
+            void slot.offsetWidth;
+            slot.classList.add('just-revealed');
+          }
+        });
+
+        // 3. Update Right Quiz Card
+        cardQNum.textContent = 'Q' + qData.id;
+        cardQLayer.textContent = qData.layer;
+        cardQuestion.innerHTML = qData.questionHtml;
+        cardAnswer.textContent = qData.answer;
+        cardSummary.innerHTML = qData.summaryHtml;
+
+        quizCard.classList.toggle('card-revealed', isCurrentRevealed);
+        cardStateBadge.classList.toggle('revealed', isCurrentRevealed);
+        cardStateBadge.textContent = isCurrentRevealed ? '정답 공개됨' : '미공개';
+
+        revealPromptBox.style.display = isCurrentRevealed ? 'none' : 'flex';
+        answerDrawer.classList.toggle('open', isCurrentRevealed);
+
+        // 4. Update Primary Button
+        btnReveal.classList.toggle('is-revealed-btn', isCurrentRevealed);
+        btnRevealText.textContent = isCurrentRevealed ? '✓ 정답 공개됨 (다시 가리기)' : '정답 공개 (Space)';
+
+        // 5. Update Progress Pill
+        const count = revealedSet.size;
+        progressText.textContent = count + ' / ' + QUESTIONS.length + ' 공개';
+        progressPill.classList.toggle('complete', count === QUESTIONS.length);
+      }
+
+      function selectQuestion(qId) {
+        if (qId < 1) qId = QUESTIONS.length;
+        if (qId > QUESTIONS.length) qId = 1;
+        currentQ = qId;
+        render();
+      }
+
+      function revealQuestion(qId) {
+        const wasRevealed = revealedSet.has(qId);
+        revealedSet.add(qId);
+        render(wasRevealed ? [] : [qId]);
+      }
+
+      function toggleQuestionReveal(qId) {
+        if (revealedSet.has(qId)) {
+          revealedSet.delete(qId);
+          render();
+        } else {
+          revealedSet.add(qId);
+          render([qId]);
+        }
+      }
+
+      function revealAll() {
+        const newlyRevealed = [];
+        QUESTIONS.forEach((q) => {
+          if (!revealedSet.has(q.id)) {
+            revealedSet.add(q.id);
+            newlyRevealed.push(q.id);
+          }
+        });
+        render(newlyRevealed);
+      }
+
+      function resetAll() {
+        revealedSet.clear();
+        currentQ = 1;
+        render();
+      }
+
+      // Bind Slot Click & Keyboard Events
+      allSlots.forEach((slot) => {
+        const handleActivate = () => {
+          const slotQ = Number(slot.dataset.q);
+          currentQ = slotQ;
+          revealQuestion(slotQ);
+          slot.blur();
+        };
+
+        slot.addEventListener('click', handleActivate);
+        slot.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            handleActivate();
+          }
+        });
+      });
+
+      // Bind Quiz Card Click (reveals current question)
+      quizCard.addEventListener('click', () => {
+        if (!revealedSet.has(currentQ)) {
+          revealQuestion(currentQ);
+        }
+        quizCard.blur();
+      });
+
+      // Bind Control Buttons
+      btnReveal.addEventListener('click', () => { toggleQuestionReveal(currentQ); btnReveal.blur(); });
+      btnPrev.addEventListener('click', () => { selectQuestion(currentQ - 1); btnPrev.blur(); });
+      btnNext.addEventListener('click', () => { selectQuestion(currentQ + 1); btnNext.blur(); });
+      btnRevealAll.addEventListener('click', () => { revealAll(); btnRevealAll.blur(); });
+      btnReset.addEventListener('click', () => { resetAll(); btnReset.blur(); });
+
+      // Global Keyboard Shortcuts (1~7, ArrowLeft, ArrowRight, Space)
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key >= '1' && e.key <= '7') {
+          e.preventDefault();
+          selectQuestion(Number(e.key));
+          return;
+        }
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectQuestion(currentQ + 1);
+          return;
+        }
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectQuestion(currentQ - 1);
+          return;
+        }
+
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          if (!revealedSet.has(currentQ)) {
+            revealQuestion(currentQ);
+          } else {
+            // Re-pulse revealed blocks subtly to draw classroom attention
+            render([currentQ]);
+          }
+        }
+      });
+
+      // Draw exact 1:1 Pixel-Matched Cross-Column Black Arrows (View <-> Controller, Controller <-> Model)
+      function drawConnectors() {
+        const wrap = document.getElementById('arch-columns-wrap');
+        const svg = document.getElementById('connector-overlay');
+        const boxView = document.getElementById('box-view');
+        const boxController = document.getElementById('box-controller');
+        const boxModel = document.getElementById('box-model');
+
+        if (!wrap || !svg || !boxView || !boxController || !boxModel) return;
+
+        const wRect = wrap.getBoundingClientRect();
+        const W = Math.max(1, Math.round(wRect.width));
+        const H = Math.max(1, Math.round(wRect.height));
+
+        svg.setAttribute('width', String(W));
+        svg.setAttribute('height', String(H));
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+        const vRect = boxView.getBoundingClientRect();
+        const cRect = boxController.getBoundingClientRect();
+        const mRect = boxModel.getBoundingClientRect();
+
+        // Arrow 1: View right edge <-> Controller left edge (aligned cleanly along upper third so REST API sits neatly below)
+        const x1a = Math.round(vRect.right - wRect.left) + 2;
+        const x1b = Math.round(cRect.left - wRect.left) - 2;
+        const y1 = Math.round(Math.min(vRect.top, cRect.top) + Math.min(vRect.height, cRect.height) * 0.34 - wRect.top);
+
+        // Arrow 2: Controller right edge <-> Model left edge
+        const x2a = Math.round(cRect.right - wRect.left) + 2;
+        const x2b = Math.round(mRect.left - wRect.left) - 2;
+        const y2 = Math.round(cRect.top + cRect.height * 0.34 - wRect.top);
+
+        const drawDoubleArrow = (xStart, xEnd, y) => {
+          if (xEnd - xStart < 14) return '';
+          const head = 8;
+          return (
+            '<line x1="' + (xStart + head - 1) + '" y1="' + y + '" x2="' + (xEnd - head + 1) + '" y2="' + y + '" stroke="#0F172A" stroke-width="2.6" />' +
+            '<polygon points="' + xStart + ',' + y + ' ' + (xStart + head) + ',' + (y - 5) + ' ' + (xStart + head) + ',' + (y + 5) + '" fill="#0F172A" />' +
+            '<polygon points="' + xEnd + ',' + y + ' ' + (xEnd - head) + ',' + (y - 5) + ' ' + (xEnd - head) + ',' + (y + 5) + '" fill="#0F172A" />'
+          );
+        };
+
+        svg.innerHTML = drawDoubleArrow(x1a, x1b, y1) + drawDoubleArrow(x2a, x2b, y2);
+      }
+
+      // Initialize
+      buildNavButtons();
+      render();
+      requestAnimationFrame(drawConnectors);
+      window.addEventListener('load', drawConnectors);
+      window.addEventListener('resize', drawConnectors);
+      setTimeout(drawConnectors, 150);
+    })();
+  </script>
+</body>
+</html>
