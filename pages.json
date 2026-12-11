@@ -302,6 +302,14 @@
             "path": "docs/summary/servlet/05_session_cookie_summary.html"
           }
         ]
+      },
+      {
+        "label": "1학기 아키텍처 릴레이: 요청 하나가 여행을 떠난다",
+        "path": "docs/summary/review_part1.html"
+      },
+      {
+        "label": "긴급 장애 출동 TOP 6: 실전 트러블슈팅 퀴즈",
+        "path": "docs/summary/review_part2.html"
       }
     ]
   },
